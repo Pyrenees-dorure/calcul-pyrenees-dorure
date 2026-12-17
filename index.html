@@ -26,10 +26,11 @@ header .qui{font-size:11px;color:#aab0cc}
 .btn.or{background:var(--or);color:var(--navy)}.btn.vert{background:var(--vert);color:#fff}.btn.gris{background:var(--fond);color:var(--navy)}.btn.rouge{background:var(--rouge);color:#fff}.btn.clair{background:var(--navy2);color:#fff}
 .btn:disabled{opacity:.5;cursor:default}
 .vue{display:none;height:calc(100vh - 52px)}.vue.on{display:grid}
-#vChiffrage{grid-template-columns:290px 1fr 430px;gap:8px;padding:8px}
+#vChiffrage{grid-template-columns:420px 1fr 360px;gap:8px;padding:8px}
+#carteEtui{gap:4px}
+#centre #svgFeuille{flex:1;min-height:0;height:auto}
 .carte{background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(29,35,64,.12);padding:8px 11px;min-height:0}
 .col{display:flex;flex-direction:column;gap:8px;min-height:0}
-#vChiffrage>.col:first-child{overflow-y:auto}
 #vChiffrage>.col>.carte{flex-shrink:0}#vChiffrage>.col>.carte.col{flex-shrink:1}
 h2{font-size:12px;text-transform:uppercase;letter-spacing:.8px;margin:0 0 6px;color:var(--navy2);display:flex;align-items:center;gap:6px}
 h2 .num{background:var(--navy);color:#fff;border-radius:50%;width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;font-size:11px}
@@ -37,9 +38,9 @@ label.l{display:block;font-size:11px;color:var(--gris);margin:4px 0 2px}
 input[type=text],input[type=number],input[type=email],input[type=password],select,textarea{width:100%;border:1.5px solid var(--trait);border-radius:6px;padding:5px 7px;font-size:13px;color:var(--texte);background:#fff;font-family:inherit}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--or)}
 .row{display:flex;gap:6px}.row>*{flex:1}
-.modeles{display:grid;grid-template-columns:1fr 1fr;gap:5px}
-.modeles button{border:1.5px solid var(--trait);background:#fff;border-radius:7px;padding:4px;cursor:pointer;font-size:10.5px;line-height:1.15;color:var(--texte);display:flex;flex-direction:column;align-items:center;gap:2px}
-.modeles button svg{width:50px;height:28px}
+.modeles{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.modeles button{border:1.5px solid var(--trait);background:#fff;border-radius:7px;padding:3px 4px;cursor:pointer;font-size:10.5px;line-height:1.1;color:var(--texte);display:flex;align-items:center;gap:4px;text-align:left;min-height:34px}
+.modeles button svg{width:26px;height:26px;flex:none}
 .modeles button.on{border-color:var(--or);background:var(--or2);font-weight:600}
 .stepper{display:flex;align-items:center;border:1.5px solid var(--trait);border-radius:6px;overflow:hidden}
 .stepper button{border:0;background:var(--fond);width:26px;height:26px;font-size:16px;cursor:pointer;color:var(--navy)}
@@ -49,7 +50,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--or)}
 .ref{display:flex;align-items:center;gap:6px}
 .ref .pastille{width:26px;height:26px;border-radius:6px;border:1px solid rgba(0,0,0,.15);flex:none}
 .cat{font-size:11px;color:var(--gris);margin-top:3px}
-.qtes{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.qtes{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
 .qtes input{padding:5px 3px;text-align:center;font-size:12px}
 #centre{display:flex;flex-direction:column}
 .barre{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -67,8 +68,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--or)}
 #menuNiveau button:hover{background:var(--or2)}
 #menuNiveau i{display:inline-block;background:var(--or);border-radius:2px}
 .zoneEdit{display:none;align-items:center;gap:6px;background:var(--or2);border-radius:7px;padding:4px 8px}
-.zoneEdit input{width:62px;padding:3px 5px}
-#svgFeuille{width:100%;height:205px}#svgFilm{width:100%;height:92px}
+.zoneEdit input{width:54px;padding:3px 5px}
+#svgFeuille{width:100%;height:205px}#svgFilm{width:100%;height:80px}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
 .kpi{background:var(--fond);border-radius:7px;padding:5px 6px;text-align:center}
 .kpi b{display:block;font-size:15px;color:var(--navy)}.kpi span{font-size:10px;color:var(--gris)}
@@ -217,60 +218,53 @@ td.total{font-weight:800;color:var(--navy);font-size:14px}td.mille{font-weight:8
 
 <section class="vue" id="vChiffrage">
   <div class="col">
-    <div class="carte">
-      <h2><span class="num">1</span>Étui</h2>
+    <div class="carte col" id="carteEtui" style="flex:1">
+      <h2><span class="num">1</span>Étui et zones dorées <button class="btn gris" id="toutEff" style="margin-left:auto;padding:4px 9px;text-transform:none;letter-spacing:0">Effacer les zones</button></h2>
       <div class="modeles" id="modeles"></div>
-      <div class="row" style="margin-top:6px">
+      <div class="row">
         <div><label class="l" for="A">A (mm)</label><input type="number" id="A" value="60" min="10"></div>
         <div><label class="l" for="B">B (mm)</label><input type="number" id="B" value="40" min="10"></div>
         <div><label class="l" for="H">H (mm)</label><input type="number" id="H" value="150" min="10"></div>
       </div>
+      <div class="barre" style="min-height:26px">
+        <span class="aide" id="aideTrace">Cliquez sur une face pour choisir un niveau, ou tracez un rectangle.</span>
+        <div class="zoneEdit" id="zoneEdit">Zone L <input type="number" id="zw" step="1"> × H <input type="number" id="zh" step="1"> mm <button class="btn rouge" id="zDel">Supprimer</button></div>
+      </div>
+      <svg id="svgDev"></svg>
     </div>
     <div class="carte">
-      <h2><span class="num">2</span>Imposition</h2>
-      <div class="row">
+      <h2><span class="num">2</span>Imposition, film et quantités</h2>
+      <div class="row" style="align-items:end">
         <div><label class="l">Colonnes</label><div class="stepper"><button data-s="cols:-1">−</button><span id="cols">3</span><button data-s="cols:1">+</button></div></div>
         <div><label class="l">Rangées</label><div class="stepper"><button data-s="rows:-1">−</button><span id="rows">2</span><button data-s="rows:1">+</button></div></div>
+        <div style="flex:1.3"><button class="toggle" id="rot">Étui debout</button></div>
       </div>
-      <label class="l">Sens de l'étui sur la feuille</label>
-      <button class="toggle" id="rot">Étui debout</button>
-    </div>
-    <div class="carte">
-      <h2><span class="num">3</span>Film KURZ</h2>
-      <div class="ref"><span class="pastille" id="pastille"></span><select id="refKurz"></select></div>
-      <div class="cat" id="cat"></div>
-    </div>
-    <div class="carte">
-      <h2><span class="num">4</span>Quantités (étuis)</h2>
+      <label class="l">Film KURZ</label>
+      <div class="ref"><span class="pastille" id="pastille"></span><select id="refKurz"></select><span class="cat" id="cat" style="white-space:nowrap"></span></div>
+      <label class="l">Quantités (étuis)</label>
       <div class="qtes" id="qtes"></div>
     </div>
   </div>
 
-  <div class="carte" id="centre">
-    <h2><span class="num">5</span>Zones dorées sur un étui</h2>
-    <div class="aide">Cliquez sur une face pour choisir un niveau, ou tracez un rectangle à la souris. Glissez une zone pour la déplacer, la poignée pour la redimensionner.</div>
-    <div class="barre" style="margin-top:6px;min-height:30px">
-      <div class="zoneEdit" id="zoneEdit"><b>Zone</b> L <input type="number" id="zw" step="1"> × H <input type="number" id="zh" step="1"> mm <button class="btn rouge" id="zDel">Supprimer</button></div>
-      <button class="btn gris" id="toutEff" style="margin-left:auto">Effacer les zones</button>
+  <div class="carte col" id="centre">
+    <h2><span class="num">3</span>Feuille imposée <span id="etatAvance" style="margin-left:auto"></span></h2>
+    <svg id="svgFeuille"></svg>
+    <div class="kpis">
+      <div class="kpi"><b id="kFeuille">–</b><span>feuille (mm)</span></div>
+      <div class="kpi"><b id="kPoses">–</b><span>poses</span></div>
+      <div class="kpi"><b id="kLaize">–</b><span>laize film (mm)</span></div>
+      <div class="kpi"><b id="kAvance">–</b><span>avance moy. (mm)</span></div>
     </div>
-    <svg id="svgDev"></svg>
   </div>
 
   <div class="col">
     <div class="carte">
-      <h2><span class="num">6</span>Feuille imposée <span id="etatAvance" style="margin-left:auto"></span></h2>
-      <svg id="svgFeuille"></svg>
-      <div class="kpis">
-        <div class="kpi"><b id="kFeuille">–</b><span>feuille (mm)</span></div>
-        <div class="kpi"><b id="kPoses">–</b><span>poses</span></div>
-        <div class="kpi"><b id="kLaize">–</b><span>laize film (mm)</span></div>
-        <div class="kpi"><b id="kAvance">–</b><span>avance moy. (mm)</span></div>
-      </div>
+      <h2><span class="num">4</span>Film et avance</h2>
       <svg id="svgFilm"></svg>
       <div class="formule" id="fAvance"></div>
     </div>
     <div class="carte col" style="flex:1">
-      <h2><span class="num">7</span>Budget</h2>
+      <h2><span class="num">5</span>Budget</h2>
       <div id="scrollPrix">
         <table class="prix"><thead><tr><th>Quantité</th><th>Feuilles</th><th>Prix total</th><th>Prix au mille</th></tr></thead><tbody id="tPrix"></tbody></table>
         <div class="cliche"><span>Clichés (<span id="clNb">–</span>) — à part</span><b id="clPrix">–</b></div>
@@ -514,7 +508,7 @@ function initSaisies() {
   const mm = $('modeles');
   for (const [k, lib] of Object.entries(MODELES)) {
     const b = document.createElement('button'); b.dataset.m = k;
-    b.innerHTML = iconeModele(k) + esc(lib).replace('Pattes rentrantes — ', 'Pattes rentrantes<br>');
+    b.title = lib; b.innerHTML = iconeModele(k) + ({ pr_meme_sens: 'Rabats même sens', pr_tete_beche: 'Rabats tête-bêche', fond_auto: 'Fond auto.', fond_crochets: 'Fond crochets' }[k] || esc(lib));
     b.onclick = () => { const ancien = DEV; S.modele = k; reporterZones(ancien, developpe(S.modele, S.A, S.B, S.H, P)); majTout(); };
     mm.appendChild(b);
   }
@@ -566,7 +560,7 @@ function ptSvg(svg, e) { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = 
 function couleur() { return P.couleursKurz[S.ref] || '#e7ac26'; }
 function dessinDev(svg = $('svgDev'), interactif = true) {
   svg.innerHTML = '';
-  const fs = Math.max(DEV.largeur, DEV.hauteur) / 55, m = fs * 2.5;
+  const fs = Math.max(DEV.largeur, DEV.hauteur) / 45, m = fs * 2.2;
   svg.setAttribute('font-size', fs); svg.setAttribute('viewBox', `${-m * 1.4} ${-m} ${DEV.largeur + 2.4 * m} ${DEV.hauteur + 2 * m}`);
   const g = el('g', {}, svg);
   for (const f of DEV.faces) {
@@ -598,6 +592,7 @@ function dessinDev(svg = $('svgDev'), interactif = true) {
   if (!interactif) return;
   const ze = $('zoneEdit'), z = S.zones[S.sel];
   if (z) { ze.style.display = 'flex'; $('zw').value = Math.round(z.w); $('zh').value = Math.round(z.h); } else ze.style.display = 'none';
+  $('aideTrace').style.display = z ? 'none' : '';
 }
 function initTrace() {
   const svg = $('svgDev'); let act = null;
