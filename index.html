@@ -121,8 +121,8 @@ label.l{display:block;font-size:11px;color:var(--gris);margin:4px 0 2px}
 .champ span{font-size:12px}.champ small{color:var(--gris)}
 #journal{margin-top:10px}#journal div{font-size:12px;padding:3px 0;border-bottom:1px solid var(--fond)}
 /* connexion */
-#vConnexion,#vMdp{place-items:center}
-#vConnexion .carte,#vMdp .carte{width:360px;padding:26px 28px}
+#vConnexion{place-items:center}
+#vConnexion .carte{width:360px;padding:26px 28px}
 .lien{background:none;border:0;color:var(--bleu);cursor:pointer;font-size:12px;padding:8px 0 0;text-decoration:underline}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:8px;font-weight:600;display:none;z-index:50}
 #impression{display:none}
@@ -228,18 +228,6 @@ label.l{display:block;font-size:11px;color:var(--gris);margin:4px 0 2px}
       <label class="l" for="mdp">Mot de passe</label><input type="password" id="mdp" autocomplete="current-password" required>
       <div class="erreur" id="errConnexion" style="margin:6px 0"></div>
       <button class="btn or" style="width:100%;padding:10px">Se connecter</button>
-    </form>
-    <button class="lien" id="oubli">Mot de passe oublié ?</button>
-  </div>
-</section>
-
-<section class="vue" id="vMdp">
-  <div class="carte">
-    <h2>Nouveau mot de passe</h2>
-    <form id="fMdp">
-      <label class="l" for="mdp1">Nouveau mot de passe (8 caractères au moins)</label><input type="password" id="mdp1" autocomplete="new-password" required minlength="8">
-      <div class="erreur" id="errMdp" style="margin:6px 0"></div>
-      <button class="btn or" style="width:100%;padding:10px">Enregistrer</button>
     </form>
   </div>
 </section>
@@ -466,7 +454,6 @@ function categorieDeRef(ref, P) {
 }
 
 
-const RECUP = location.hash.includes('type=recovery');
 const SB = 'https://nnybaubgbrdeadmbzuog.supabase.co';
 const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5ueWJhdWJnYnJkZWFkbWJ6dW9nIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ1NTYyOTgsImV4cCI6MjA5MDEzMjI5OH0.iDqHGAqdpLzwex6cVh9r2OiXp2uALumuQvETepxXNvg';
 const sbc = window.supabase.createClient(SB, KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'pdd-mmp-auth' } });
@@ -512,18 +499,6 @@ $('fConnexion').addEventListener('submit', async e => {
   const { error } = await sbc.auth.signInWithPassword({ email: $('email').value.trim(), password: $('mdp').value });
   if (error) { $('errConnexion').textContent = 'Adresse ou mot de passe incorrect.'; return; }
   $('mdp').value = ''; $('errConnexion').textContent = ''; demarrer();
-});
-$('oubli').onclick = async () => {
-  const m = $('email').value.trim();
-  if (!m) { $('email').focus(); $('errConnexion').textContent = 'Saisissez d\'abord votre adresse e-mail.'; return; }
-  await sbc.auth.resetPasswordForEmail(m, { redirectTo: location.origin + location.pathname });
-  $('errConnexion').textContent = ''; toast('Si ce compte existe, un e-mail vient d\'être envoyé.');
-};
-$('fMdp').addEventListener('submit', async e => {
-  e.preventDefault();
-  const { error } = await sbc.auth.updateUser({ password: $('mdp1').value });
-  if (error) { $('errMdp').textContent = error.message; return; }
-  $('mdp1').value = ''; history.replaceState(null, '', location.pathname); toast('Mot de passe modifié.'); demarrer();
 });
 $('deco').onclick = async () => { await sbc.auth.signOut(); location.reload(); };
 document.querySelectorAll('#nav button').forEach(b => b.onclick = () => vue(b.dataset.v));
@@ -923,8 +898,7 @@ $('bParams').onclick = async () => {
 };
 
 // ================= DÉMARRAGE =================
-if (RECUP) { vue('vMdp'); $('mdp1').focus(); }
-else sbc.auth.getSession().then(({ data }) => { if (data.session) demarrer(); else $('email').focus(); });
+sbc.auth.getSession().then(({ data }) => { if (data.session) demarrer(); else $('email').focus(); });
 }
 </script>
 </body>
