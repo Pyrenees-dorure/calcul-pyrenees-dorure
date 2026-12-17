@@ -35,39 +35,41 @@ label.l{display:block;font-size:11px;color:var(--gris);margin:4px 0 2px}
 #vChiffrage{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) 336px;gap:8px;padding:8px}
 .zone-c{background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(29,35,64,.12);padding:8px 11px;min-height:0;display:flex;flex-direction:column;gap:6px;border-top:4px solid var(--c)}
 #zG{--c:var(--bleu)}#zC{--c:var(--navy2)}#zD{--c:var(--vert)}
-.titre{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:var(--c);display:flex;align-items:center;gap:6px}
+.titre{font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:var(--c);display:flex;align-items:center;gap:6px}
 .pt{width:11px;height:11px;border-radius:50%;background:var(--trait);flex:none}
 .pt.ok{background:var(--vert)}.pt.ko{background:var(--rouge)}
 .tete{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .modeles{display:flex;gap:4px}
-.modeles button{border:2px solid var(--trait);background:#fff;border-radius:8px;padding:2px;cursor:pointer;width:44px;height:38px}
+.modeles button{border:2px solid var(--trait);background:#fff;border-radius:8px;padding:2px;cursor:pointer;width:54px;height:46px}
 .modeles button svg{width:100%;height:100%}
 .modeles button.on{border-color:var(--bleu);background:var(--bleu2)}
 .cotes{display:flex;gap:5px}
 .cotes label{display:flex;align-items:center;border:1.5px solid var(--trait);border-radius:7px;overflow:hidden;background:#fff}
-.cotes label b{background:var(--or);color:var(--navy);width:24px;align-self:stretch;display:flex;align-items:center;justify-content:center;font-size:13px}
-.cotes input{border:0;width:50px;font-weight:700;font-size:14px;padding:5px}
+.cotes label b{background:var(--or);color:var(--navy);width:30px;font-size:16px!important;align-self:stretch;display:flex;align-items:center;justify-content:center;font-size:13px}
+.cotes input{border:0;width:60px;font-weight:800;font-size:18px;padding:8px 6px}
 .ico{border:0;background:var(--fond);color:var(--navy);border-radius:7px;width:32px;height:32px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
 .ico svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ico:disabled{opacity:.35;cursor:default}
 #devWrap{flex:1;min-height:0;position:relative}
 #svgDev{width:100%;height:100%;user-select:none;display:block}
+.outilsZ{position:absolute;top:0;left:0;display:flex;align-items:center;gap:6px;z-index:1}
 .zoneEdit{position:absolute;top:0;right:0;display:none;align-items:center;gap:5px;background:var(--or2);border-radius:7px;padding:4px 7px;font-weight:700}
 .zoneEdit input{width:56px;padding:3px 5px}
 .face{cursor:crosshair}.face:hover{fill:#e8f0fd}
 .zone{cursor:move}.poignee{cursor:nwse-resize}.suppr{cursor:pointer}
-.bas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:12px;border-top:1.5px solid var(--fond);padding-top:6px}
+.bas{display:flex;flex-direction:column;gap:6px;border-top:1.5px solid var(--fond);padding-top:6px}
 .posesL{display:flex;align-items:center;gap:6px;margin-top:4px}
-#nPoses{width:58px;font-weight:800;font-size:16px;text-align:center;flex:none}
+#nPoses{width:66px;font-weight:800;font-size:20px;text-align:center;flex:none;padding:9px 4px}
+#bRot{width:40px;height:40px;flex:none}#bRot.on{background:var(--bleu);color:#fff}
 .props{display:flex;gap:4px;overflow-x:auto;padding-bottom:2px}
-.props button{border:2px solid var(--trait);background:#fff;border-radius:7px;padding:3px 4px;cursor:pointer;flex:none;width:62px;font-size:10px;color:var(--texte);line-height:1.15}
-.props button svg{width:100%;height:34px;display:block}
+.props button{border:2px solid var(--trait);background:#fff;border-radius:7px;padding:3px 4px;cursor:pointer;flex:none;width:84px;font-size:12px;color:var(--texte);line-height:1.15}
+.props button svg{width:100%;height:40px;display:block}
 .props button.on{border-color:var(--bleu);background:var(--bleu2);font-weight:700}
 .props button.hors{border-color:var(--rouge);color:var(--rouge)}
-.pal{display:grid;grid-template-columns:42px 1fr;gap:3px 6px;margin-top:4px;align-items:start}
-.pal span{font-size:10.5px;color:var(--gris);padding-top:5px}
+.pal{display:grid;grid-template-columns:50px 1fr;gap:4px 6px;margin-top:4px;align-items:start}
+.pal span{font-size:12px;color:var(--gris);padding-top:7px}
 .pal div{display:flex;flex-wrap:wrap;gap:3px}
-.pal button{width:26px;height:22px;border-radius:5px;border:1px solid rgba(0,0,0,.18);cursor:pointer;font-size:8.5px;font-weight:700;padding:0;line-height:1}
+.pal button{width:33px;height:27px;border-radius:6px;border:1px solid rgba(0,0,0,.18);cursor:pointer;font-size:10.5px;font-weight:700;padding:0;line-height:1}
 .pal button.on{outline:3px solid var(--bleu);outline-offset:1px}
 #svgFeuille{width:100%;flex:1;min-height:0}
 .kpis{display:grid;grid-template-columns:1fr 1fr;gap:6px}
@@ -242,18 +244,18 @@ label.l{display:block;font-size:11px;color:var(--gris);margin:4px 0 2px}
         <label title="Profondeur B (mm)"><b>B</b><input type="number" id="B" min="10"></label>
         <label title="Hauteur H (mm)"><b>H</b><input type="number" id="H" min="10"></label>
       </div>
-      <span class="titre" style="margin-left:auto"><span class="pt" id="ptZones"></span>Dorure</span>
-      <button class="ico" id="bUndo" title="Annuler (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M4 9h10a5 5 0 0 1 0 10h-4M4 9l4-4M4 9l4 4"/></svg></button>
-      <button class="ico" id="toutEff" title="Effacer toutes les zones"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
     </div>
     <div id="devWrap">
+      <div class="outilsZ"><span class="titre"><span class="pt" id="ptZones"></span>Zones dorées</span>
+      <button class="ico" id="bUndo" title="Annuler la dernière action sur les zones dorées (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M4 9h10a5 5 0 0 1 0 10h-4M4 9l4-4M4 9l4 4"/></svg></button>
+      <button class="ico" id="toutEff" title="Effacer toutes les zones"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div>
       <svg id="svgDev"></svg>
       <div class="zoneEdit" id="zoneEdit"><input type="number" id="zw" step="1" title="Largeur de la zone (mm)"> × <input type="number" id="zh" step="1" title="Hauteur de la zone (mm)"> mm</div>
     </div>
     <div class="bas">
-      <div>
+      <div style="display:flex;align-items:center;gap:8px">
         <span class="titre"><span class="pt" id="ptPoses"></span>Poses</span>
-        <div class="posesL"><input type="number" id="nPoses" min="1" max="400" title="Nombre de poses"><div class="props" id="props"></div></div>
+        <div class="posesL" style="margin-top:0;min-width:0"><input type="number" id="nPoses" min="1" max="400" title="Nombre de poses"><button class="ico" id="bRot"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-3-6.2M20 4v5h-5"/></svg></button><div class="props" id="props"></div></div>
       </div>
       <div>
         <span class="titre"><span class="pt ok"></span>Film KURZ <span id="refSel" style="color:var(--texte);text-transform:none;letter-spacing:0"></span></span>
@@ -381,8 +383,7 @@ function imposition(dev, zones, colonnes, rangees, tournee = false, P = PARAMS_D
     return { L: cols * pw + 2 * f.margeMm, Hf: rows * ph + f.pinceMm + f.margeMm };
   };
   let { L, Hf } = calc();
-  // feuille à l'horizontale : largeur = grand côté, avance sur la hauteur
-  if (Hf > L) { rot = !rot; [cols, rows] = [rows, cols]; autoTournee = true; ({ L, Hf } = calc()); }
+  // Étui debout par défaut ; la rotation est un choix du deviseur (plus de rotation automatique)
 
   const zonesFeuille = [];
   for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
@@ -531,7 +532,8 @@ function initSaisies() {
   for (const id of ['A', 'B', 'H']) $(id).oninput = () => { const v = +$(id).value; if (v >= 10 && v <= 1500) { const ancien = DEV; S[id] = v; reporterZones(ancien, developpe(S.modele, S.A, S.B, S.H, P)); majTout(); } };
   $('nPoses').oninput = () => { const n = Math.round(+$('nPoses').value); if (!(n >= 1 && n <= 400)) return; const pr = propositions(n); if (!pr.length) { $('ptPoses').className = 'pt ko'; $('props').innerHTML = ''; return; } choisir(pr[0]); };
   const pal = $('pal'), noms = { brillant: 'Brillant', mat: 'Mat', metal_couleur: 'Couleur' };
-  for (const [k, c] of Object.entries(P.prix.categories)) {
+  const ordre = ['brillant', 'mat', 'metal_couleur'];
+  for (const [k, c] of Object.entries(P.prix.categories).sort((a, b) => (ordre.indexOf(a[0]) + 9) % 9 - (ordre.indexOf(b[0]) + 9) % 9)) {
     const s = document.createElement('span'); s.textContent = noms[k] || c.libelle; s.title = c.libelle; pal.appendChild(s);
     const d = document.createElement('div');
     for (const r of c.refs) { const col = P.couleursKurz[r] || '#cccccc'; const b = document.createElement('button'); b.dataset.ref = r; b.title = `${r} — ${c.libelle}`;
@@ -548,6 +550,7 @@ function initSaisies() {
   }
   $('toutEff').onclick = () => { if (!S.zones.length) return; memo(); S.zones = []; S.sel = -1; majTout(); };
   $('bUndo').onclick = annuler;
+  $('bRot').onclick = () => { S.rot = !S.rot; majTout(); };
   for (const id of ['zw', 'zh']) $(id).onchange = () => {
     const z = S.zones[S.sel]; if (!z) return; memo(); const v = Math.max(2, +$(id).value); const cx = z.x + z.w / 2, cy = z.y + z.h / 2;
     if (id === 'zw') { z.w = v; z.x = cx - v / 2; } else { z.h = v; z.y = cy - v / 2; } borner(z); majTout();
@@ -570,17 +573,20 @@ function marquer(v) { DIRTY = v; $('bEnregistrer').classList.toggle('dirty', v);
 
 // ================= POSES =================
 function horsFormat(imp) { const f = P.feuille; return imp.largeur > (f.maxLargeurMm ?? Infinity) || imp.hauteur > (f.maxHauteurMm ?? Infinity); }
-function propositions(n) {
-  const vus = new Map();
+function propositions(n, rot = S.rot) {
+  const l = [];
   for (let c = 1; c <= 20; c++) { if (n % c) continue; const r = n / c; if (r > 20) continue;
-    for (const rot of [false, true]) { const imp = imposition(DEV, [], c, r, rot, P); const k = `${imp.colonnes}x${imp.rangees}${imp.tournee ? 'r' : ''}`; if (!vus.has(k)) vus.set(k, { k, imp, hors: horsFormat(imp) }); } }
-  return [...vus.values()].sort((a, b) => (a.hors - b.hors) || (a.imp.largeur * a.imp.hauteur - b.imp.largeur * b.imp.hauteur) || (a.imp.largeur - b.imp.largeur));
+    const imp = imposition(DEV, [], c, r, rot, P); l.push({ k: `${c}x${r}`, imp, hors: horsFormat(imp) }); }
+  return l.sort((a, b) => (a.hors - b.hors) || (Math.abs(Math.log(a.imp.largeur / a.imp.hauteur / 1.4)) - Math.abs(Math.log(b.imp.largeur / b.imp.hauteur / 1.4))));
 }
-function choisir(p) { S.cols = p.imp.colonnes; S.rows = p.imp.rangees; S.rot = p.imp.tournee; majTout(); }
+function choisir(p) { S.cols = p.imp.colonnes; S.rows = p.imp.rangees; majTout(); }
+function rotationPossible() { return !horsFormat(imposition(DEV, [], S.cols, S.rows, !S.rot, P)); }
 function dessinProps() {
-  const n = S.cols * S.rows, pr = propositions(n), act = `${S.cols}x${S.rows}${S.rot ? 'r' : ''}`, box = $('props'); box.innerHTML = '';
+  const n = S.cols * S.rows, pr = propositions(n), act = `${S.cols}x${S.rows}`, box = $('props'); box.innerHTML = '';
   if (document.activeElement !== $('nPoses')) $('nPoses').value = n;
-  for (const p of pr.slice(0, 8)) {
+  { const b = $('bRot'), ok = rotationPossible(); b.disabled = !ok && !S.rot; b.classList.toggle('on', S.rot);
+    b.title = S.rot ? 'Étuis tournés de 90° : cliquer pour les remettre debout' : (ok ? 'Tourner les étuis de 90°' : 'Rotation impossible : la feuille dépasserait le format maxi'); }
+  for (const p of pr.slice(0, 6)) {
     const i = p.imp, b = document.createElement('button'); b.className = (p.k === act ? 'on ' : '') + (p.hors ? 'hors' : '');
     b.title = `${i.colonnes} × ${i.rangees} poses, étui ${i.tournee ? 'couché' : 'debout'} — feuille ${fmt(i.largeur, 0)} × ${fmt(i.hauteur, 0)} mm` + (p.hors ? ' (hors format)' : '');
     let g = `<svg viewBox="-10 -10 ${i.largeur + 20} ${i.hauteur + 20}"><rect width="${i.largeur}" height="${i.hauteur}" fill="#fff" stroke="#1d2340" stroke-width="8"/>`;
@@ -790,7 +796,7 @@ function afficherPrix(r, erreur) {
 function majTout(modif = true) {
   if (!P) return;
   DEV = developpe(S.modele, S.A, S.B, S.H, P);
-  { const i = imposition(DEV, [], S.cols, S.rows, S.rot, P); S.cols = i.colonnes; S.rows = i.rangees; S.rot = i.tournee; }
+  
   document.querySelectorAll('#modeles button').forEach(b => b.classList.toggle('on', b.dataset.m === S.modele));
   document.querySelectorAll('#pal button').forEach(b => b.classList.toggle('on', b.dataset.ref === S.ref));
   const k = categorieDeRef(S.ref, P); $('refSel').textContent = `${S.ref}` + (k ? ` · ${P.prix.categories[k].libelle}` : '');
