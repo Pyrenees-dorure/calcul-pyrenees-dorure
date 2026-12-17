@@ -515,10 +515,10 @@ function initSaisies() {
   for (const [k, lib] of Object.entries(MODELES)) {
     const b = document.createElement('button'); b.dataset.m = k;
     b.innerHTML = iconeModele(k) + esc(lib).replace('Pattes rentrantes — ', 'Pattes rentrantes<br>');
-    b.onclick = () => { S.modele = k; S.zones = []; S.sel = -1; majTout(); };
+    b.onclick = () => { const ancien = DEV; S.modele = k; reporterZones(ancien, developpe(S.modele, S.A, S.B, S.H, P)); majTout(); };
     mm.appendChild(b);
   }
-  for (const id of ['A', 'B', 'H']) $(id).oninput = () => { const v = +$(id).value; if (v >= 10 && v <= 1500) { S[id] = v; S.zones = []; S.sel = -1; majTout(); } };
+  for (const id of ['A', 'B', 'H']) $(id).oninput = () => { const v = +$(id).value; if (v >= 10 && v <= 1500) { const ancien = DEV; S[id] = v; reporterZones(ancien, developpe(S.modele, S.A, S.B, S.H, P)); majTout(); } };
   document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { const [k, d] = b.dataset.s.split(':'); S[k] = Math.max(1, Math.min(20, S[k] + +d)); majTout(); });
   $('rot').onclick = () => { S.rot = !S.rot; majTout(); };
   const sel = $('refKurz');
@@ -545,6 +545,21 @@ function initSaisies() {
   $('bNouveau').onclick = () => { S = DEFAUT(); $('refAO').value = ''; $('client').value = ''; syncSaisies(); majTout(); };
 }
 
+// Quand l'étui change, chaque zone garde sa taille et sa position relative sur sa face
+function reporterZones(ancien, nouveau) {
+  if (!ancien) return;
+  S.zones = S.zones.map(z => {
+    const cx = z.x + z.w / 2, cy = z.y + z.h / 2;
+    const f0 = ancien.faces.find(f => cx >= f.x && cx <= f.x + f.w && cy >= f.y && cy <= f.y + f.h);
+    const f1 = f0 && nouveau.faces.find(f => f.nom === f0.nom);
+    if (!f1) return null;
+    const w = Math.min(z.w, f1.w), hh = Math.min(z.h, f1.h);
+    const nx = f1.x + (cx - f0.x) / f0.w * f1.w - w / 2, ny = f1.y + (cy - f0.y) / f0.h * f1.h - hh / 2;
+    return { x: Math.max(f1.x, Math.min(nx, f1.x + f1.w - w)), y: Math.max(f1.y, Math.min(ny, f1.y + f1.h - hh)), w, h: hh };
+  }).filter(Boolean);
+  S.sel = -1;
+}
+
 // ================= TRACÉ DES ZONES =================
 function borner(z) { z.w = Math.min(z.w, DEV.largeur); z.h = Math.min(z.h, DEV.hauteur); z.x = Math.max(0, Math.min(z.x, DEV.largeur - z.w)); z.y = Math.max(0, Math.min(z.y, DEV.hauteur - z.h)); }
 function ptSvg(svg, e) { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
@@ -552,7 +567,7 @@ function couleur() { return P.couleursKurz[S.ref] || '#e7ac26'; }
 function dessinDev(svg = $('svgDev'), interactif = true) {
   svg.innerHTML = '';
   const fs = Math.max(DEV.largeur, DEV.hauteur) / 55, m = fs * 2.5;
-  svg.setAttribute('font-size', fs); svg.setAttribute('viewBox', `${-m} ${-m} ${DEV.largeur + 2 * m} ${DEV.hauteur + 2 * m}`);
+  svg.setAttribute('font-size', fs); svg.setAttribute('viewBox', `${-m * 1.4} ${-m} ${DEV.largeur + 2.4 * m} ${DEV.hauteur + 2 * m}`);
   const g = el('g', {}, svg);
   for (const f of DEV.faces) {
     const r = el('rect', { x: f.x, y: f.y, width: f.w, height: f.h, class: 'face' + (f.nom.startsWith('Rabat') || f.nom.startsWith('Patte') ? '' : ' corps'), fill: '#f2f3f7', stroke: '#9aa0b5', 'stroke-width': .6 }, g);
@@ -560,6 +575,18 @@ function dessinDev(svg = $('svgDev'), interactif = true) {
     const lib = f.nom.replace('Rabat haut ', '↑ ').replace('Rabat bas ', '↓ ').replace('Patte de collage', 'Patte').replace(/[Cc]ôté (gauche|droit)/, m => m[0] + 'ôté');
     if (f.w > lib.length * fs * .55 && f.h > fs * 1.6) { const t = el('text', { x: f.x + fs * .3, y: f.y + fs * 1.1, class: 'faceTxt', fill: '#9aa0b5', 'font-size': fs * .85 }, g); t.textContent = lib; }
   }
+  // Cotes A, B, H sur les panneaux de l'étui
+  for (const f of DEV.faces) {
+    const lettre = (f.nom === 'Dos' || f.nom === 'Face') ? 'A' : (f.nom.startsWith('Côté') ? 'B' : null);
+    if (!lettre) continue;
+    const t = el('text', { x: f.x + f.w / 2, y: f.y + f.h - fs * .5, 'text-anchor': 'middle', fill: '#c98a00', 'font-weight': 800, 'font-size': fs * 1.15, 'pointer-events': 'none' }, svg);
+    t.textContent = `${lettre} = ${fmt(lettre === 'A' ? S.A : S.B, 0)}`;
+  }
+  { const corps = DEV.faces.find(f => f.nom === 'Dos');
+    const t = el('text', { x: 0, y: 0, 'text-anchor': 'middle', fill: '#c98a00', 'font-weight': 800, 'font-size': fs * 1.15, 'pointer-events': 'none',
+      transform: `translate(${-fs * .7},${corps.y + corps.h / 2}) rotate(-90)` }, svg);
+    t.textContent = `H = ${fmt(S.H, 0)}`;
+    el('line', { x1: -fs * .2, y1: corps.y, x2: -fs * .2, y2: corps.y + corps.h, stroke: '#c98a00', 'stroke-width': fs * .12 }, svg); }
   const c1 = el('text', { x: DEV.largeur / 2, y: -fs * .6, 'text-anchor': 'middle', class: 'cote', 'font-weight': 700 }, svg); c1.textContent = `${fmt(DEV.largeur, 0)} mm`;
   const c2 = el('text', { x: DEV.largeur + fs * .4, y: DEV.hauteur / 2, class: 'cote', 'font-weight': 700 }, svg); c2.textContent = fmt(DEV.hauteur, 0);
   S.zones.forEach((z, i) => {
@@ -613,9 +640,9 @@ function menuNiveau(face, x, y) {
 
 // ================= GÉOMÉTRIE (locale) + PRIX (serveur) =================
 function calcGeo() {
-  if (!S.zones.length) return null;
-  const imp = imposition(DEV, S.zones, S.cols, S.rows, S.rot, P), bd = bandes(imp.zonesFeuille, P), av = avance(imp.zonesFeuille, imp.hauteur, P);
-  return { imp, bd, av };
+  const imp = imposition(DEV, S.zones, S.cols, S.rows, S.rot, P);
+  if (!S.zones.length) return { imp, bd: { bandes: [], laizeMm: 0 }, av: null };
+  return { imp, bd: bandes(imp.zonesFeuille, P), av: avance(imp.zonesFeuille, imp.hauteur, P) };
 }
 function dessinFeuille(svg, geo) {
   const { imp, bd } = geo; svg.innerHTML = ''; const m = 8;
@@ -642,9 +669,11 @@ function dessinFilm(av, Hf) {
 }
 function majGeometrie() {
   GEO = calcGeo();
-  if (!GEO) { ['svgFeuille', 'svgFilm'].forEach(i => $(i).innerHTML = ''); ['kFeuille', 'kPoses', 'kLaize', 'kAvance'].forEach(k => $(k).textContent = '–'); $('etatAvance').innerHTML = ''; $('fAvance').textContent = ''; return; }
   const { imp, bd, av } = GEO;
-  dessinFeuille($('svgFeuille'), GEO); dessinFilm(av, imp.hauteur);
+  dessinFeuille($('svgFeuille'), GEO);
+  $('kFeuille').textContent = `${fmt(imp.largeur, 0)} × ${fmt(imp.hauteur, 0)}`; $('kPoses').textContent = imp.poses;
+  if (!av) { $('svgFilm').innerHTML = ''; $('kLaize').textContent = '–'; $('kAvance').textContent = '–'; $('etatAvance').innerHTML = ''; $('fAvance').textContent = 'Ajoutez une zone dorée pour calculer le film.'; return; }
+  dessinFilm(av, imp.hauteur);
   $('kFeuille').textContent = `${fmt(imp.largeur, 0)} × ${fmt(imp.hauteur, 0)}`; $('kPoses').textContent = imp.poses;
   $('kLaize').textContent = fmt(bd.laizeMm, 0); $('kAvance').textContent = fmt(av.avanceMm, 1);
   $('etatAvance').innerHTML = av.grandeAvanceMm ? '<span class="etat ok">Sauts de dorure</span>' : (av.pleine ? '<span class="etat ko">Avance pleine</span>' : '<span class="etat ok">Avance réduite</span>');
