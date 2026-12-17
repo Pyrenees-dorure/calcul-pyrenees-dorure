@@ -32,44 +32,47 @@ input:focus,textarea:focus{outline:none;border-color:var(--or)}
 label.l{display:block;font-size:11px;color:var(--gris);margin:4px 0 2px}
 
 /* ===== chiffrage : 3 zones ===== */
-#vChiffrage{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) 336px;gap:8px;padding:8px}
+#vChiffrage{grid-template-columns:minmax(0,1.85fr) minmax(0,1fr) 330px;gap:8px;padding:8px}
 .zone-c{background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(29,35,64,.12);padding:8px 11px;min-height:0;display:flex;flex-direction:column;gap:6px;border-top:4px solid var(--c)}
 #zG{--c:var(--bleu)}#zC{--c:var(--navy2)}#zD{--c:var(--vert)}
-.titre{font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:var(--c);display:flex;align-items:center;gap:6px}
+.titre{font-size:13px;white-space:nowrap;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:var(--c);display:flex;align-items:center;gap:6px}
 .pt{width:11px;height:11px;border-radius:50%;background:var(--trait);flex:none}
 .pt.ok{background:var(--vert)}.pt.ko{background:var(--rouge)}
 .tete{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bande{background:#f3f6fd;border-radius:10px;padding:8px 10px;display:flex;align-items:center;gap:clamp(6px,.8vw,14px)}
 .modeles{display:flex;gap:4px}
-.modeles button{border:2px solid var(--trait);background:#fff;border-radius:8px;padding:2px;cursor:pointer;width:54px;height:46px}
+.modeles button{border:2px solid var(--trait);background:#fff;border-radius:9px;padding:3px;cursor:pointer;width:clamp(46px,4.2vw,76px);height:clamp(44px,4vw,62px)}
 .modeles button svg{width:100%;height:100%}
-.modeles button.on{border-color:var(--bleu);background:var(--bleu2)}
-.cotes{display:flex;gap:5px}
-.cotes label{display:flex;align-items:center;border:1.5px solid var(--trait);border-radius:7px;overflow:hidden;background:#fff}
-.cotes label b{background:var(--or);color:var(--navy);width:30px;font-size:16px!important;align-self:stretch;display:flex;align-items:center;justify-content:center;font-size:13px}
-.cotes input{border:0;width:60px;font-weight:800;font-size:18px;padding:8px 6px}
-.ico{border:0;background:var(--fond);color:var(--navy);border-radius:7px;width:32px;height:32px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
-.ico svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.modeles button.on{border-color:var(--bleu);background:var(--bleu2);box-shadow:0 0 0 2px var(--bleu2)}
+.cotes{display:flex;gap:6px;margin-left:auto}
+.cotes label{display:flex;align-items:center;border:2px solid var(--trait);border-radius:9px;overflow:hidden;background:#fff;height:clamp(44px,4vw,62px)}
+.cotes label b{background:var(--or);color:var(--navy);width:clamp(28px,2.4vw,36px);align-self:stretch;display:flex;align-items:center;justify-content:center;font-size:19px}
+.cotes input{border:0;width:clamp(48px,4.1vw,86px);font-weight:800;font-size:clamp(18px,1.5vw,25px);padding:4px 5px;text-align:center;appearance:textfield;-moz-appearance:textfield}
+.cotes input::-webkit-outer-spin-button,.cotes input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.ico{border:0;background:var(--fond);color:var(--navy);border-radius:8px;width:38px;height:38px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.ico svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ico:disabled{opacity:.35;cursor:default}
+.ligneZ{display:flex;align-items:center;gap:10px;padding:0 10px}
+.zoneEdit{display:flex;align-items:center;gap:6px;background:var(--or2);border-radius:8px;padding:4px 10px;font-weight:700;font-size:14px}
+.zoneEdit.off{opacity:.35}
+.zoneEdit input{width:68px;padding:5px 6px;font-size:15px;font-weight:700}
 #devWrap{flex:1;min-height:0;position:relative}
 #svgDev{width:100%;height:100%;user-select:none;display:block}
-.outilsZ{position:absolute;top:0;left:0;display:flex;align-items:center;gap:6px;z-index:1}
-.zoneEdit{position:absolute;top:0;right:0;display:none;align-items:center;gap:5px;background:var(--or2);border-radius:7px;padding:4px 7px;font-weight:700}
-.zoneEdit input{width:56px;padding:3px 5px}
 .face{cursor:crosshair}.face:hover{fill:#e8f0fd}
 .zone{cursor:move}.poignee{cursor:nwse-resize}.suppr{cursor:pointer}
-.bas{display:flex;flex-direction:column;gap:6px;border-top:1.5px solid var(--fond);padding-top:6px}
-.posesL{display:flex;align-items:center;gap:6px;margin-top:4px}
-#nPoses{width:66px;font-weight:800;font-size:20px;text-align:center;flex:none;padding:9px 4px}
-#bRot{width:40px;height:40px;flex:none}#bRot.on{background:var(--bleu);color:#fff}
-.props{display:flex;gap:4px;overflow-x:auto;padding-bottom:2px}
-.props button{border:2px solid var(--trait);background:#fff;border-radius:7px;padding:3px 4px;cursor:pointer;flex:none;width:84px;font-size:12px;color:var(--texte);line-height:1.15}
-.props button svg{width:100%;height:40px;display:block}
-.props button.on{border-color:var(--bleu);background:var(--bleu2);font-weight:700}
+.bas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px;align-items:start}
+.posesL{display:flex;align-items:center;gap:8px;margin:6px 0}
+#nPoses{width:84px;font-weight:800;font-size:clamp(20px,1.7vw,26px);text-align:center;flex:none;padding:6px 4px;border-width:2px;border-radius:9px;height:46px}
+#bRot{width:46px;height:46px}#bRot.on{background:var(--bleu);color:#fff}
+.props{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.props button{border:2px solid var(--trait);background:#fff;border-radius:9px;padding:4px 5px;cursor:pointer;flex:none;width:clamp(74px,6.4vw,98px);font-size:13px;font-weight:600;color:var(--texte);line-height:1.2}
+.props button svg{width:100%;height:clamp(36px,3.4vw,52px);display:block}
+.props button.on{border-color:var(--bleu);background:var(--bleu2);box-shadow:0 0 0 2px var(--bleu2)}
 .props button.hors{border-color:var(--rouge);color:var(--rouge)}
-.pal{display:grid;grid-template-columns:50px 1fr;gap:4px 6px;margin-top:4px;align-items:start}
-.pal span{font-size:12px;color:var(--gris);padding-top:7px}
-.pal div{display:flex;flex-wrap:wrap;gap:3px}
-.pal button{width:33px;height:27px;border-radius:6px;border:1px solid rgba(0,0,0,.18);cursor:pointer;font-size:10.5px;font-weight:700;padding:0;line-height:1}
+#refSel{color:var(--texte);text-transform:none;letter-spacing:0;font-weight:700}
+.pal{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;margin-top:6px}
+.pal button{height:clamp(28px,2.5vw,36px);border-radius:7px;border:1px solid rgba(0,0,0,.18);cursor:pointer;font-size:clamp(11px,.95vw,13px);font-weight:700;padding:0;line-height:1;white-space:nowrap;overflow:hidden}
+.pal button.deb{grid-column-start:1}
 .pal button.on{outline:3px solid var(--bleu);outline-offset:1px}
 #svgFeuille{width:100%;flex:1;min-height:0}
 .kpis{display:grid;grid-template-columns:1fr 1fr;gap:6px}
@@ -236,7 +239,7 @@ label.l{display:block;font-size:11px;color:var(--gris);margin:4px 0 2px}
 
 <section class="vue" id="vChiffrage">
   <div class="zone-c" id="zG">
-    <div class="tete">
+    <div class="bande">
       <span class="titre"><span class="pt" id="ptEtui"></span>Étui</span>
       <div class="modeles" id="modeles"></div>
       <div class="cotes">
@@ -245,20 +248,21 @@ label.l{display:block;font-size:11px;color:var(--gris);margin:4px 0 2px}
         <label title="Hauteur H (mm)"><b>H</b><input type="number" id="H" min="10"></label>
       </div>
     </div>
-    <div id="devWrap">
-      <div class="outilsZ"><span class="titre"><span class="pt" id="ptZones"></span>Zones dorées</span>
-      <button class="ico" id="bUndo" title="Annuler la dernière action sur les zones dorées (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M4 9h10a5 5 0 0 1 0 10h-4M4 9l4-4M4 9l4 4"/></svg></button>
-      <button class="ico" id="toutEff" title="Effacer toutes les zones"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div>
-      <svg id="svgDev"></svg>
-      <div class="zoneEdit" id="zoneEdit"><input type="number" id="zw" step="1" title="Largeur de la zone (mm)"> × <input type="number" id="zh" step="1" title="Hauteur de la zone (mm)"> mm</div>
+    <div class="ligneZ">
+      <span class="titre"><span class="pt" id="ptZones"></span>Zones dorées</span>
+      <div class="zoneEdit" id="zoneEdit" title="Taille de la zone sélectionnée (mm)"><input type="number" id="zw" step="1"> × <input type="number" id="zh" step="1"> mm</div>
+      <button class="ico" id="bUndo" style="margin-left:auto" title="Annuler la dernière action sur les zones dorées (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M4 9h10a5 5 0 0 1 0 10h-4M4 9l4-4M4 9l4 4"/></svg></button>
+      <button class="ico" id="toutEff" title="Effacer toutes les zones"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
     </div>
-    <div class="bas">
-      <div style="display:flex;align-items:center;gap:8px">
+    <div id="devWrap"><svg id="svgDev"></svg></div>
+    <div class="bande bas">
+      <div>
         <span class="titre"><span class="pt" id="ptPoses"></span>Poses</span>
-        <div class="posesL" style="margin-top:0;min-width:0"><input type="number" id="nPoses" min="1" max="400" title="Nombre de poses"><button class="ico" id="bRot"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-3-6.2M20 4v5h-5"/></svg></button><div class="props" id="props"></div></div>
+        <div class="posesL"><input type="number" id="nPoses" min="1" max="400" title="Nombre de poses"><button class="ico" id="bRot"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-3-6.2M20 4v5h-5"/></svg></button></div>
+        <div class="props" id="props"></div>
       </div>
       <div>
-        <span class="titre"><span class="pt ok"></span>Film KURZ <span id="refSel" style="color:var(--texte);text-transform:none;letter-spacing:0"></span></span>
+        <span class="titre"><span class="pt ok"></span>Film KURZ <span id="refSel"></span></span>
         <div class="pal" id="pal"></div>
       </div>
     </div>
@@ -531,15 +535,12 @@ function initSaisies() {
   }
   for (const id of ['A', 'B', 'H']) $(id).oninput = () => { const v = +$(id).value; if (v >= 10 && v <= 1500) { const ancien = DEV; S[id] = v; reporterZones(ancien, developpe(S.modele, S.A, S.B, S.H, P)); majTout(); } };
   $('nPoses').oninput = () => { const n = Math.round(+$('nPoses').value); if (!(n >= 1 && n <= 400)) return; const pr = propositions(n); if (!pr.length) { $('ptPoses').className = 'pt ko'; $('props').innerHTML = ''; return; } choisir(pr[0]); };
-  const pal = $('pal'), noms = { brillant: 'Brillant', mat: 'Mat', metal_couleur: 'Couleur' };
-  const ordre = ['brillant', 'mat', 'metal_couleur'];
+  const pal = $('pal'), ordre = ['brillant', 'mat', 'metal_couleur'];
   for (const [k, c] of Object.entries(P.prix.categories).sort((a, b) => (ordre.indexOf(a[0]) + 9) % 9 - (ordre.indexOf(b[0]) + 9) % 9)) {
-    const s = document.createElement('span'); s.textContent = noms[k] || c.libelle; s.title = c.libelle; pal.appendChild(s);
-    const d = document.createElement('div');
-    for (const r of c.refs) { const col = P.couleursKurz[r] || '#cccccc'; const b = document.createElement('button'); b.dataset.ref = r; b.title = `${r} — ${c.libelle}`;
-      b.textContent = r.replace(/alufin\s*/i, 'A.').slice(0, 5); b.style.background = col; b.style.color = clair(col) ? '#1d2340' : '#fff';
-      b.onclick = () => { S.ref = r; majTout(); }; d.appendChild(b); }
-    pal.appendChild(d);
+    c.refs.forEach((r, n) => { const col = P.couleursKurz[r] || '#cccccc', b = document.createElement('button'); b.dataset.ref = r; b.title = `${r} — ${c.libelle}`;
+      if (!n) b.className = 'deb';
+      b.textContent = r.replace(/alufin\s*/i, 'A.').replace(' ', '').slice(0, 5); b.style.background = col; b.style.color = clair(col) ? '#1d2340' : '#fff';
+      b.onclick = () => { S.ref = r; majTout(); }; pal.appendChild(b); });
   }
   const tp = $('tPrix');
   for (let i = 0; i < 5; i++) {
@@ -660,7 +661,8 @@ function dessinDev(svg = $('svgDev'), inter = true) {
   });
   if (!inter) return;
   const ze = $('zoneEdit'), z = S.zones[S.sel];
-  if (z) { ze.style.display = 'flex'; if (document.activeElement !== $('zw')) $('zw').value = Math.round(z.w); if (document.activeElement !== $('zh')) $('zh').value = Math.round(z.h); } else ze.style.display = 'none';
+  ze.classList.toggle('off', !z); $('zw').disabled = $('zh').disabled = !z;
+  if (z) { if (document.activeElement !== $('zw')) $('zw').value = Math.round(z.w); if (document.activeElement !== $('zh')) $('zh').value = Math.round(z.h); } else { $('zw').value = ''; $('zh').value = ''; }
   $('bUndo').disabled = !PILE.length;
 }
 function initTrace() {
@@ -798,8 +800,8 @@ function majTout(modif = true) {
   DEV = developpe(S.modele, S.A, S.B, S.H, P);
   
   document.querySelectorAll('#modeles button').forEach(b => b.classList.toggle('on', b.dataset.m === S.modele));
-  document.querySelectorAll('#pal button').forEach(b => b.classList.toggle('on', b.dataset.ref === S.ref));
-  const k = categorieDeRef(S.ref, P); $('refSel').textContent = `${S.ref}` + (k ? ` · ${P.prix.categories[k].libelle}` : '');
+  document.querySelectorAll('#pal button').forEach(b => { b.classList.toggle('on', b.dataset.ref === S.ref); });
+  const k = categorieDeRef(S.ref, P); $('refSel').textContent = `· ${S.ref}` + (k ? ` · ${P.prix.categories[k].libelle}` : '');
   dessinProps(); dessinDev(); majGeometrie(); pastilles(); planifierPrix(); marquer(modif);
 }
 
