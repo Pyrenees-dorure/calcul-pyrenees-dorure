@@ -144,7 +144,7 @@ label.l{display:block;font-size:11px;color:var(--gris);margin:4px 0 2px}
   #impression{display:block;color:#1d2340;font-size:11pt}
   #impression .entete{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #e7ac26;padding-bottom:8px;margin-bottom:12px}
   #impression .entete svg{height:44px;width:auto}#impression .entete img{height:40px}
-  #impression h1{font-size:17pt;margin:0 0 4px}
+  #impression .ident{margin:0 0 8px}#impression .ident td{text-align:left;border:0;padding:2px 14px 2px 0;font-size:13pt}#impression .ident td:first-child{color:#555;font-size:10pt;width:1%;white-space:nowrap}
   #impression .meta{color:#555;font-size:10pt;margin-bottom:10px}
   #impression .schemas{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
   #impression .schemas svg{width:100%;height:230px;border:1px solid #ddd;border-radius:6px}
@@ -599,6 +599,7 @@ function initSaisies() {
     b.onclick = () => { memo(); const ancien = DEV; S.modele = k; reporterZones(ancien, developpe(S.modele, S.A, S.B, S.H, P)); majTout(); };
     $('modeles').appendChild(b);
   }
+  for (const id of ['refAO', 'client']) $(id).addEventListener('input', () => { $(id).style.borderColor = ''; });
   for (const id of ['A', 'B', 'H']) $(id).oninput = () => { const v = +$(id).value; if (v >= 10 && v <= 1500) { const ancien = DEV; S[id] = v; reporterZones(ancien, developpe(S.modele, S.A, S.B, S.H, P)); majTout(); } };
   $('nPoses').oninput = () => { const n = Math.round(+$('nPoses').value); if (!(n >= 1 && n <= 400)) return; const pr = propositions(n); if (!pr.length) { $('ptPoses').className = 'pt ko'; $('props').innerHTML = ''; return; } choisir(pr[0]); };
   const pal = $('pal'), ordre = ['brillant', 'mat', 'metal_couleur'];
@@ -893,10 +894,14 @@ async function enregistrer() {
 }
 function imprimer() {
   if (!RES) return toast('Aucun prix à imprimer.');
+  for (const [id, lib] of [['refAO', 'la référence de l\'appel d\'offres'], ['client', 'le client final']]) {
+    const c = $(id), vide = !c.value.trim(); c.style.borderColor = vide ? '#e74c3c' : '';
+    if (vide) { c.focus(); return toast(`Pour éditer le PDF, indiquez ${lib}.`); }
+  }
   const R = RES.resultat, imp = $('impression');
   imp.innerHTML = `<div class="entete">${document.querySelector('header .logos').innerHTML}<div style="text-align:right"><b>Approche budgétaire dorure</b><br>${new Date().toLocaleDateString('fr-FR')}</div></div>
-    <h1>${esc($('refAO').value || 'Chiffrage')}</h1>
-    <div class="meta">${$('client').value ? 'Client final : ' + esc($('client').value) + ' · ' : ''}${esc(MODELES[S.modele])} · ${S.A} × ${S.B} × ${S.H} mm · ${R.imp.poses} poses (${R.imp.colonnes} × ${R.imp.rangees}) · Film KURZ ${esc(S.ref)} (${esc(R.categorie)})</div>
+    <table class="ident"><tbody><tr><td>Référence appel d'offres</td><td><b>${esc($('refAO').value.trim())}</b></td></tr><tr><td>Client final</td><td><b>${esc($('client').value.trim())}</b></td></tr></tbody></table>
+    <div class="meta">${esc(MODELES[S.modele])} · ${S.A} × ${S.B} × ${S.H} mm · ${R.imp.poses} poses (${R.imp.colonnes} × ${R.imp.rangees}) · Film KURZ ${esc(S.ref)} (${esc(R.categorie)})</div>
     <div class="schemas"><svg id="pDev"></svg><svg id="pFeuille"></svg></div>
     <table><thead><tr><th>Étuis</th><th>Prix total HT</th><th>Prix au mille HT</th></tr></thead><tbody>
     ${R.lignes.map(l => `<tr><td>${fmt(l.Q, 0)}</td><td><b>${eur(l.total)}</b></td><td><b>${eur(l.prixMille)}</b></td></tr>`).join('')}</tbody></table>
