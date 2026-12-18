@@ -779,13 +779,13 @@ function calcGeo() {
   if (!S.zones.length) return { imp, bd: { bandes: [], laizeMm: 0 }, av: null };
   return { imp, bd: bandes(imp.zonesFeuille, P), av: avance(imp.zonesFeuille, imp.hauteur, P) };
 }
-function dessinFeuille(svg, geo) {
+function dessinFeuille(svg, geo, avecBandes = ROLE === 'mmp_admin') {
   const { imp, bd } = geo, hors = horsFormat(imp); svg.innerHTML = ''; const m = 10;
   svg.setAttribute('viewBox', `${-m} ${-m} ${imp.largeur + 2 * m} ${imp.hauteur + 2 * m}`);
   el('rect', { x: 0, y: 0, width: imp.largeur, height: imp.hauteur, fill: '#fff', stroke: hors ? '#c0392b' : '#1d2340', 'stroke-width': hors ? 7 : 2.5 }, svg);
   el('rect', { x: 0, y: 0, width: imp.largeur, height: P.feuille.pinceMm, fill: '#d9dce6' }, svg);
   for (const f of imp.facesFeuille) el('rect', { x: f.x, y: f.y, width: f.w, height: f.h, fill: f.nom === 'Face' ? '#fff6dc' : '#f2f3f7', stroke: '#b5bacb', 'stroke-width': .8 }, svg);
-  for (const [a, b] of bd.bandes) el('rect', { x: a, y: 0, width: b - a, height: imp.hauteur, fill: '#e7ac26', opacity: .16 }, svg);
+  if (avecBandes) for (const [a, b] of bd.bandes) el('rect', { x: a, y: 0, width: b - a, height: imp.hauteur, fill: '#e7ac26', opacity: .16 }, svg);
   for (const z of imp.zonesFeuille) el('rect', { x: z.x, y: z.y, width: z.w, height: z.h, fill: couleur() }, svg);
 }
 function majGeometrie() {
@@ -903,7 +903,7 @@ function imprimer() {
     ${R.lignes.map(l => `<tr><td>${fmt(l.Q, 0)}</td><td><b>${eur(l.total)}</b></td><td><b>${eur(l.prixMille)}</b></td></tr>`).join('')}</tbody></table>
     <table><tbody><tr><td>Clichés (${R.cliche.poses} × ${fmt(R.cliche.Lmm, 0)} × ${fmt(R.cliche.lmm, 0)} mm), facturés à part</td><td><b>${eur(R.cliche.total)}</b></td></tr></tbody></table>
     <div class="note"><b>${MENTION}</b><br>Pyrénées Dorure Découpe.</div>`;
-  dessinDev($('pDev'), false); if (GEO) dessinFeuille($('pFeuille'), GEO);
+  dessinDev($('pDev'), false); if (GEO) dessinFeuille($('pFeuille'), GEO, false);
   const titre = document.title; document.title = 'Approche dorure ' + ($('refAO').value || '').replace(/[^\w\- ]/g, '');
   window.print(); document.title = titre;
 }
