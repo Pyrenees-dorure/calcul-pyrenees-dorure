@@ -372,30 +372,72 @@ function zoneSurFace(face, couverture) {
 }
 
 // ---------- 2. Imposition ----------
+// Colonnes en filet commun. Rangées imbriquées au plus serré (les rabats d'une rangée se logent
+// dans les creux de la suivante). Selon le modèle, une rangée sur deux est retournée à 180°.
+const ALTERNER = { pr_meme_sens: true, pr_tete_beche: false, fond_auto: true, fond_crochets: true };
 function tourner(rect, hauteurDev) { // rotation 90° : (x,y) -> (hauteurDev - y - h, x)
-  return { x: hauteurDev - rect.y - rect.h, y: rect.x, w: rect.h, h: rect.w };
+  return { ...rect, x: hauteurDev - rect.y - rect.h, y: rect.x, w: rect.h, h: rect.w };
+}
+function profilsDev(dev) { // hauteur des rabats au-dessus et au-dessous de chaque panneau
+  const corps = dev.faces.filter(f => !f.nom.startsWith('Rabat'));
+  const seg = pre => corps.map(c => { const r = dev.faces.find(f => f.nom.startsWith(pre) && Math.abs(f.x - c.x) < 1e-6); return { x0: c.x, x1: c.x + c.w, h: r ? r.h : 0 }; });
+  return { haut: seg('Rabat haut'), bas: seg('Rabat bas'), yC: corps[0].y, hC: corps[0].h };
+}
+const miroir = (p, W) => p.map(s => ({ x0: W - s.x1, x1: W - s.x0, h: s.h }));
+function ecartRangs(bas, haut, d, W) { // max sur x (périodique) de bas(x) + haut(x - d)
+  const mod = x => ((x % W) + W) % W;
+  const val = (p, x) => { x = mod(x); const s = p.find(s => x >= s.x0 && x < s.x1); return s ? s.h : 0; };
+  const pts = new Set([0]);
+  for (const s of bas) { pts.add(mod(s.x0)); pts.add(mod(s.x1)); }
+  for (const s of haut) { pts.add(mod(s.x0 + d)); pts.add(mod(s.x1 + d)); }
+  const xs = [...pts].sort((a, b) => a - b); xs.push(W);
+  let m = 0;
+  for (let i = 0; i < xs.length - 1; i++) { if (xs[i + 1] - xs[i] < 1e-6) continue; const x = (xs[i] + xs[i + 1]) / 2; m = Math.max(m, val(bas, x) + val(haut, x - d)); }
+  return m;
+}
+function miseEnRangs(dev, nr, alterner) {
+  const W = dev.largeur, pr = profilsDev(dev);
+  const versHaut = o => o ? miroir(pr.bas, W) : pr.haut, versBas = o => o ? miroir(pr.haut, W) : pr.bas;
+  const essai = prem => {
+    const rangs = []; let y = Math.max(...versHaut(prem).map(s => s.h)), x = 0;
+    for (let r = 0; r < nr; r++) {
+      const o = alterner ? (r % 2 === 0 ? prem : !prem) : false;
+      if (r > 0) {
+        const b = versBas(rangs[r - 1].o), h = versHaut(o), cands = [0];
+        if (alterner) for (const s of b) for (const t of h) for (const u of [s.x0, s.x1]) for (const v of [t.x0, t.x1]) cands.push(u - v);
+        let best = null;
+        for (let d of cands) { d = ((d % W) + W) % W; if (d > W / 2) d -= W; const g = ecartRangs(b, h, d, W);
+          if (!best || g < best.g - 1e-6 || (Math.abs(g - best.g) < 1e-6 && Math.abs(d) < Math.abs(best.d) - 1e-6)) best = { g, d }; }
+        y += pr.hC + best.g; x = (((x + best.d) % W) + W) % W; if (x > W / 2) x -= W;
+      }
+      rangs.push({ o, y, x });
+    }
+    return { rangs, H: y + pr.hC + Math.max(...versBas(rangs[nr - 1].o).map(s => s.h)) };
+  };
+  if (!alterner) return essai(false);
+  const a = essai(false), b = essai(true);
+  return b.H < a.H - 1e-6 ? b : a;
 }
 
 function imposition(dev, zones, colonnes, rangees, tournee = false, P = PARAMS_DEFAUT) {
-  const f = P.feuille;
-  let pw = dev.largeur, ph = dev.hauteur, z = zones;
-  let cols = colonnes, rows = rangees, rot = tournee, autoTournee = false;
-
-  const calc = () => {
-    pw = rot ? dev.hauteur : dev.largeur; ph = rot ? dev.largeur : dev.hauteur;
-    z = rot ? zones.map(r => tourner(r, dev.hauteur)) : zones;
-    return { L: cols * pw + 2 * f.margeMm, Hf: rows * ph + f.pinceMm + f.margeMm };
+  const f = P.feuille, W = dev.largeur, Hd = dev.hauteur, pr = profilsDev(dev), hBas = Hd - pr.yC - pr.hC;
+  const alt = ((P.developpe && P.developpe.alterner) || ALTERNER)[dev.modele] || false;
+  const nc = tournee ? rangees : colonnes, nr = tournee ? colonnes : rangees;   // étui tourné : ses rangées deviennent les colonnes de la feuille
+  const { rangs, H: Hn } = miseEnRangs(dev, nr, alt);
+  const minX = Math.min(...rangs.map(r => r.x)), Wn = nc * W + Math.max(...rangs.map(r => r.x)) - minX;
+  const place = (rect, r, i) => {
+    const base = r.o ? { ...rect, x: W - rect.x - rect.w, y: Hd - rect.y - rect.h } : rect;
+    const p = { ...base, x: base.x + i * W + r.x - minX, y: base.y + r.y - (r.o ? hBas : pr.yC) };
+    const q = tournee ? tourner(p, Hn) : p;
+    return { ...q, x: q.x + f.margeMm, y: q.y + f.pinceMm };
   };
-  let { L, Hf } = calc();
-  // Étui debout par défaut ; la rotation est un choix du deviseur (plus de rotation automatique)
-
-  const zonesFeuille = [];
-  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
-    const x0 = f.margeMm + i * pw, y0 = f.pinceMm + j * ph;
-    z.forEach(r => zonesFeuille.push({ x: x0 + r.x, y: y0 + r.y, w: r.w, h: r.h }));
+  const zonesFeuille = [], facesFeuille = [];
+  for (const r of rangs) for (let i = 0; i < nc; i++) {
+    for (const fc of dev.faces) facesFeuille.push(place(fc, r, i));
+    for (const z of zones) { const p = place(z, r, i); zonesFeuille.push({ x: p.x, y: p.y, w: p.w, h: p.h }); }
   }
-  return { largeur: L, hauteur: Hf, colonnes: cols, rangees: rows, poses: cols * rows,
-           poseL: pw, poseH: ph, tournee: rot, autoTournee, zonesFeuille };
+  return { largeur: (tournee ? Hn : Wn) + 2 * f.margeMm, hauteur: (tournee ? Wn : Hn) + f.pinceMm + f.margeMm,
+           colonnes, rangees, poses: colonnes * rangees, tournee, autoTournee: false, alternees: alt && nr > 1, zonesFeuille, facesFeuille };
 }
 
 // ---------- 3. Laize (bandes de film) ----------
@@ -591,7 +633,7 @@ function dessinProps() {
     const i = p.imp, b = document.createElement('button'); b.className = (p.k === act ? 'on ' : '') + (p.hors ? 'hors' : '');
     b.title = `${i.colonnes} × ${i.rangees} poses, étui ${i.tournee ? 'couché' : 'debout'} — feuille ${fmt(i.largeur, 0)} × ${fmt(i.hauteur, 0)} mm` + (p.hors ? ' (hors format)' : '');
     let g = `<svg viewBox="-10 -10 ${i.largeur + 20} ${i.hauteur + 20}"><rect width="${i.largeur}" height="${i.hauteur}" fill="#fff" stroke="#1d2340" stroke-width="8"/>`;
-    for (let y = 0; y < i.rangees; y++) for (let x = 0; x < i.colonnes; x++) g += `<rect x="${P.feuille.margeMm + x * i.poseL}" y="${P.feuille.pinceMm + y * i.poseH}" width="${i.poseL}" height="${i.poseH}" fill="#dfe6f5" stroke="#2563c9" stroke-width="5"/>`;
+    for (const f of i.facesFeuille) g += `<rect x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" fill="${f.nom === 'Face' ? '#e7ac26' : '#dfe6f5'}" stroke="#2563c9" stroke-width="3"/>`;
     b.innerHTML = g + `</svg>${i.colonnes} × ${i.rangees}`; b.onclick = () => choisir(p); box.appendChild(b);
   }
 }
@@ -717,11 +759,7 @@ function dessinFeuille(svg, geo) {
   svg.setAttribute('viewBox', `${-m} ${-m} ${imp.largeur + 2 * m} ${imp.hauteur + 2 * m}`);
   el('rect', { x: 0, y: 0, width: imp.largeur, height: imp.hauteur, fill: '#fff', stroke: hors ? '#c0392b' : '#1d2340', 'stroke-width': hors ? 7 : 2.5 }, svg);
   el('rect', { x: 0, y: 0, width: imp.largeur, height: P.feuille.pinceMm, fill: '#d9dce6' }, svg);
-  const fp = imp.tournee ? DEV.faces.map(f => ({ ...tourner(f, DEV.hauteur), nom: f.nom })) : DEV.faces;
-  for (let j = 0; j < imp.rangees; j++) for (let i = 0; i < imp.colonnes; i++) {
-    const x0 = P.feuille.margeMm + i * imp.poseL, y0 = P.feuille.pinceMm + j * imp.poseH;
-    for (const f of fp) el('rect', { x: x0 + f.x, y: y0 + f.y, width: f.w, height: f.h, fill: f.nom === 'Face' ? '#fff6dc' : '#f2f3f7', stroke: '#b5bacb', 'stroke-width': .8 }, svg);
-  }
+  for (const f of imp.facesFeuille) el('rect', { x: f.x, y: f.y, width: f.w, height: f.h, fill: f.nom === 'Face' ? '#fff6dc' : '#f2f3f7', stroke: '#b5bacb', 'stroke-width': .8 }, svg);
   for (const [a, b] of bd.bandes) el('rect', { x: a, y: 0, width: b - a, height: imp.hauteur, fill: '#e7ac26', opacity: .16 }, svg);
   for (const z of imp.zonesFeuille) el('rect', { x: z.x, y: z.y, width: z.w, height: z.h, fill: couleur() }, svg);
 }
