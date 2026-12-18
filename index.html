@@ -90,6 +90,12 @@ label.l{display:block;font-size:11px;color:var(--gris);margin:4px 0 2px}
 .lq .p small{font-size:11px;color:var(--gris)}
 .lqh{font-size:10.5px;color:var(--gris);font-weight:700;border-bottom:1.5px solid var(--trait);padding:0 0 3px}
 .lqh span:nth-child(n+2){text-align:right}
+.lq.clic{cursor:pointer}.lq.clic:hover{background:#f6faf7}.lq.sel{background:var(--vert2);border-radius:7px}
+#detailPrix{display:none;background:#f6faf7;border:1.5px solid var(--vert);border-radius:9px;padding:8px 10px;font-size:12.5px}
+#detailPrix .dl{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:baseline}
+#detailPrix .dl b{text-align:right;font-size:14px}
+#detailPrix small{grid-column:1/-1;color:var(--gris);font-size:10.5px;margin:-2px 0 4px}
+#detailPrix .tot{border-top:1.5px solid var(--vert);margin-top:4px;padding-top:4px}
 .cliche{display:flex;justify-content:space-between;align-items:center;background:var(--or2);border-radius:8px;padding:7px 10px;gap:6px}
 .cliche b{font-size:17px}
 .mention{font-size:10.5px;color:var(--gris);font-style:italic;line-height:1.3}
@@ -286,6 +292,7 @@ label.l{display:block;font-size:11px;color:var(--gris);margin:4px 0 2px}
         <div id="tPrix"></div>
       </div>
       <div class="erreur" id="errPrix"></div>
+      <div id="detailPrix"></div>
       <div class="cliche"><span>Clichés <span class="aide" id="clNb"></span> <span id="alCliche"></span></span><b id="clPrix">–</b></div>
       <div class="mention">Approche budgétaire. Le prix définitif sera confirmé par un devis PDD.</div>
     </div>
@@ -555,6 +562,7 @@ async function demarrer() {
   $('qui').textContent = session.user.email + (ROLE === 'mmp_admin' ? ' · admin' : '');
   $('nav').style.display = 'flex'; $('hDroite').style.display = 'flex';
   $('navAdmin').style.display = ROLE === 'mmp_admin' ? '' : 'none';
+  $('bFilm').style.display = ROLE === 'mmp_admin' ? '' : 'none';
   initSaisies(); vue('vChiffrage'); majTout(false);
 }
 $('fConnexion').addEventListener('submit', async e => {
@@ -605,6 +613,7 @@ function initSaisies() {
     const d = document.createElement('div'); d.className = 'lq';
     d.innerHTML = `<input type="number" min="1" placeholder="+" title="Quantité d'étuis"><span class="f"></span><span class="p"><b></b><small></small></span>`;
     d.firstChild.oninput = e => { S.qtes[i] = e.target.value === '' ? '' : Math.round(+e.target.value); marquer(true); pastilles(); planifierPrix(); };
+    d.addEventListener('click', e => { if (e.target.tagName === 'INPUT' || !d.classList.contains('clic')) return; SELQ = SELQ === i ? -1 : i; [...tp.children].forEach((x, n) => x.classList.toggle('sel', n === SELQ && x.classList.contains('clic'))); afficherDetail(); });
     tp.appendChild(d);
   }
   $('toutEff').onclick = () => { if (!S.zones.length) return; memo(); S.zones = []; S.sel = -1; majTout(); };
@@ -840,14 +849,29 @@ function afficherPrix(r, erreur) {
   [...$('tPrix').children].forEach((d, i) => {
     const l = R && S.qtes[i] > 0 ? R.lignes[j] : null, dd = l && D ? D.lignes[j] : null; if (l) j++;
     d.querySelector('.f').textContent = l ? fmt(l.F, 0) : ''; d.querySelector('.p b').textContent = l ? eur(l.prixMille) : ''; d.querySelector('.p small').textContent = l ? eur(l.total) : '';
-    d.title = dd ? `Calage ${eur(dd.calage)} · Roulage ${eur(dd.roulage)} · Film ${fmt(dd.filmM, 0)} m → ${dd.nbBobines} bobine(s), ${eur(dd.conso)} · Gâche × ${fmt(dd.coefGache, 3)}` : '';
+    d.classList.toggle('clic', !!dd); d.classList.toggle('sel', !!dd && SELQ === i); d.dataset.j = dd ? j - 1 : '';
   });
+  afficherDetail();
   $('clPrix').textContent = R ? eur(R.cliche.total) : '–'; $('clNb').textContent = R ? `${R.cliche.poses} × ${fmt(R.cliche.Lmm, 0)} × ${fmt(R.cliche.lmm, 0)} mm` : '';
   let al = '';
   if (S.zones.length > 1) { const x0 = Math.min(...S.zones.map(z => z.x)), x1 = Math.max(...S.zones.map(z => z.x + z.w)), y0 = Math.min(...S.zones.map(z => z.y)), y1 = Math.max(...S.zones.map(z => z.y + z.h));
     const bb = (x1 - x0) * (y1 - y0), som = S.zones.reduce((s, z) => s + z.w * z.h, 0);
     if (bb > 14400 && bb > 2 * som) al = '<span class="badge av" title="Les zones sont éloignées : le cliché englobe toutes les zones d\'une pose, ce qui augmente son prix.">!</span>'; }
   $('alCliche').innerHTML = al;
+}
+let SELQ = -1;
+function afficherDetail() {
+  const box = $('detailPrix'), D = RES && RES.detail, ligne = SELQ >= 0 ? $('tPrix').children[SELQ] : null, j = ligne && ligne.dataset.j !== '' ? +ligne.dataset.j : -1;
+  if (!D || j < 0 || !D.lignes[j] || !CFG.params) { box.style.display = 'none'; return; }
+  const d = D.lignes[j], p = CFG.params.prix, k = categorieDeRef(S.ref, CFG.params), pa = k ? CFG.params.prix.categories[k].prix100m2 : null, laize = GEO && GEO.bd ? GEO.bd.laizeMm : 0;
+  box.style.display = 'block';
+  box.innerHTML = `<div class="dl">
+    <span>Calage</span><b>${eur(d.calage)}</b><small>forfait par passage</small>
+    <span>Roulage</span><b>${eur(d.roulage)}</b><small>${fmt(d.F, 0)} feuilles ÷ ${fmt(p.cadence, 0)} f/h × ${fmt(p.tauxRoulage, 0)} €/h</small>
+    <span>Dorure</span><b>${eur(d.conso)}</b><small>${fmt(d.filmM, 1)} m de film → ${d.nbBobines} bobine(s) de ${fmt(p.bobineM, 0)} m × laize ${fmt(laize, 0)} mm = ${fmt(d.m2, 1)} m² × ${fmt((pa || 0) / 100, 2)} €/m² × ${fmt(p.margeFilm, 2)}</small>
+    <span>Sous-total</span><b>${eur(d.avantGache)}</b>
+    <span>Gâche</span><b>${eur(d.total - d.avantGache)}</b><small>× (${fmt(d.F, 0)} + ${fmt(p.gacheFeuilles, 0)}) ÷ ${fmt(d.F, 0)} = × ${fmt(d.coefGache, 3)}</small>
+    <span class="tot"><b>Total ${fmt(d.Q, 0)} étuis</b></span><b class="tot">${eur(d.total)}</b></div>`;
 }
 function majTout(modif = true) {
   if (!P) return;
