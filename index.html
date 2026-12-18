@@ -867,11 +867,10 @@ function afficherDetail() {
   box.style.display = 'block';
   box.innerHTML = `<div class="dl">
     <span>Calage</span><b>${eur(d.calage)}</b><small>forfait par passage</small>
-    <span>Roulage</span><b>${eur(d.roulage)}</b><small>${fmt(d.F, 0)} feuilles ÷ ${fmt(p.cadence, 0)} f/h × ${fmt(p.tauxRoulage, 0)} €/h</small>
-    <span>Dorure</span><b>${eur(d.conso)}</b><small>${fmt(d.filmM, 1)} m de film → ${d.nbBobines} bobine(s) de ${fmt(p.bobineM, 0)} m × laize ${fmt(laize, 0)} mm = ${fmt(d.m2, 1)} m² × ${fmt((pa || 0) / 100, 2)} €/m² × ${fmt(p.margeFilm, 2)}</small>
-    <span>Sous-total</span><b>${eur(d.avantGache)}</b>
-    <span>Gâche</span><b>${eur(d.total - d.avantGache)}</b><small>× (${fmt(d.F, 0)} + ${fmt(p.gacheFeuilles, 0)}) ÷ ${fmt(d.F, 0)} = × ${fmt(d.coefGache, 3)}</small>
-    <span class="tot"><b>Total ${fmt(d.Q, 0)} étuis</b></span><b class="tot">${eur(d.total)}</b></div>`;
+    <span>Roulage</span><b>${eur(d.roulage)}</b><small>(${fmt(d.F, 0)} + ${fmt(p.gacheFeuilles, 0)} feuilles de gâche) ÷ ${fmt(p.cadence, 0)} f/h × ${fmt(p.tauxRoulage, 0)} €/h</small>
+    <span>Dorure</span><b>${eur(d.conso)}</b><small>${fmt(d.Fg, 0)} feuilles → ${fmt(d.filmM, 1)} m de film → ${d.nbBobines} bobine(s) de ${fmt(p.bobineM, 0)} m × laize ${fmt(laize, 0)} mm = ${fmt(d.m2, 1)} m² × ${fmt((pa || 0) / 100, 2)} €/m² × ${fmt(p.margeFilm, 2)}</small>
+    <span class="tot"><b>Total ${fmt(d.Q, 0)} étuis</b></span><b class="tot">${eur(d.total)}</b>
+    <span>Prix au mille</span><b>${eur(d.prixMille)}</b><small>total ÷ ${fmt(d.Q, 0)} étuis × 1 000 (soit ${fmt(d.F, 0)} feuilles commandées)</small></div>`;
 }
 function majTout(modif = true) {
   if (!P) return;
