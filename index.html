@@ -586,7 +586,7 @@ function zoneLogo() { const f = developpe(S.modele, S.A, S.B, S.H, P).faces.find
 
 function iconeModele(m) {
   const d = developpe(m, 30, 20, 40, P);
-  return `<svg viewBox="-2 -2 ${d.largeur + 4} ${d.hauteur + 4}">` + d.faces.map(f => `<rect x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" fill="${f.nom === 'Face' ? '#e7ac26' : '#dfe6f5'}" stroke="#1d2340" stroke-width="1"/>`).join('') + '</svg>';
+  return `<svg viewBox="-2 -2 ${d.largeur + 4} ${d.hauteur + 4}">` + d.faces.map(f => `<rect x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" fill="${f.nom.startsWith('Rabat') ? '#edf3fd' : '#dbe7fb'}" stroke="#2563c9" stroke-width="1"/>`).join('') + '</svg>';
 }
 function syncSaisies() {
   for (const id of ['A', 'B', 'H']) $(id).value = S[id];
