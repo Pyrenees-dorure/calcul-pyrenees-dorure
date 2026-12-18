@@ -884,9 +884,16 @@ function majTout(modif = true) {
 }
 
 // ================= ENREGISTRER, PDF =================
+function identOk(pour) {
+  for (const [id, lib] of [['refAO', 'la référence de l\'appel d\'offres'], ['client', 'le client final']]) {
+    const c = $(id), vide = !c.value.trim(); c.style.borderColor = vide ? '#e74c3c' : '';
+    if (vide) { c.focus(); toast(`${pour}, indiquez ${lib}.`); return false; }
+  }
+  return true;
+}
 async function enregistrer() {
   if (!S.zones.length || !S.qtes.some(q => q > 0)) return toast('Il faut au moins une zone et une quantité.');
-  if (!$('refAO').value.trim()) { $('refAO').focus(); return toast('Indiquez la référence de l\'appel d\'offres.'); }
+  if (!identOk('Pour enregistrer')) return;
   $('bEnregistrer').disabled = true;
   try { const r = await appel({ action: 'chiffrer', entree: entree(), enregistrer: true, refAO: $('refAO').value.trim(), client: $('client').value.trim() }); RES = r; afficherPrix(r); marquer(false); toast('Chiffrage enregistré.'); }
   catch (e) { toast(e.message); }
@@ -894,10 +901,7 @@ async function enregistrer() {
 }
 function imprimer() {
   if (!RES) return toast('Aucun prix à imprimer.');
-  for (const [id, lib] of [['refAO', 'la référence de l\'appel d\'offres'], ['client', 'le client final']]) {
-    const c = $(id), vide = !c.value.trim(); c.style.borderColor = vide ? '#e74c3c' : '';
-    if (vide) { c.focus(); return toast(`Pour éditer le PDF, indiquez ${lib}.`); }
-  }
+  if (!identOk('Pour éditer le PDF')) return;
   const R = RES.resultat, imp = $('impression');
   imp.innerHTML = `<div class="entete">${document.querySelector('header .logos').innerHTML}<div style="text-align:right"><b>Approche budgétaire dorure</b><br>${new Date().toLocaleDateString('fr-FR')}</div></div>
     <table class="ident"><tbody><tr><td>Référence appel d'offres</td><td><b>${esc($('refAO').value.trim())}</b></td></tr><tr><td>Client final</td><td><b>${esc($('client').value.trim())}</b></td></tr></tbody></table>
