@@ -58,7 +58,7 @@ label.l{display:block;font-size:11px;color:var(--gris);margin:4px 0 2px}
 .zoneEdit input{width:68px;padding:5px 6px;font-size:15px;font-weight:700}
 #devWrap{flex:1;min-height:0;position:relative}
 #svgDev{width:100%;height:100%;user-select:none;display:block}
-.face{cursor:crosshair}.face:hover{fill:#e8f0fd}
+.face{cursor:crosshair}.face:hover{fill:#c3d7f7}
 .zone{cursor:move}.poignee{cursor:nwse-resize}.suppr{cursor:pointer}
 .bas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px;align-items:start}
 .posesL{display:flex;align-items:center;gap:8px;margin:6px 0}
@@ -658,7 +658,7 @@ function dessinProps() {
     const i = p.imp, b = document.createElement('button'); b.className = (p.k === act ? 'on ' : '') + (p.hors ? 'hors' : '');
     b.title = `${i.colonnes} × ${i.rangees} poses, étui ${i.tournee ? 'couché' : 'debout'} — feuille ${fmt(i.largeur, 0)} × ${fmt(i.hauteur, 0)} mm` + (p.hors ? ' (hors format)' : '');
     let g = `<svg viewBox="-10 -10 ${i.largeur + 20} ${i.hauteur + 20}"><rect width="${i.largeur}" height="${i.hauteur}" fill="#fff" stroke="#1d2340" stroke-width="8"/>`;
-    for (const f of i.facesFeuille) g += `<rect x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" fill="${f.nom === 'Face' ? '#e7ac26' : '#dfe6f5'}" stroke="#2563c9" stroke-width="3"/>`;
+    for (const f of i.facesFeuille) g += `<rect x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" fill="#dbe7fb" stroke="#2563c9" stroke-width="3"/>`;
     b.innerHTML = g + `</svg>${i.colonnes} × ${i.rangees}`; b.onclick = () => choisir(p); box.appendChild(b);
   }
 }
@@ -690,9 +690,9 @@ function dessinDev(svg = $('svgDev'), inter = true) {
   svg.setAttribute('viewBox', `${-m * 1.4} ${-m * .6} ${DEV.largeur + 2.4 * m} ${DEV.hauteur + 1.2 * m}`);
   for (const f of DEV.faces) {
     const face = f.nom === 'Face', corps = !f.nom.startsWith('Rabat') && !f.nom.startsWith('Patte');
-    const r = el('rect', { x: f.x, y: f.y, width: f.w, height: f.h, class: 'face', fill: face ? '#fff6dc' : (corps ? '#eef0f6' : '#f7f8fb'), stroke: face ? '#c98a00' : '#9aa0b5', 'stroke-width': face ? fs * .12 : fs * .06 }, svg);
+    const r = el('rect', { x: f.x, y: f.y, width: f.w, height: f.h, class: 'face', fill: corps ? '#dbe7fb' : '#edf3fd', stroke: '#7fa3e0', 'stroke-width': fs * .07 }, svg);
     if (inter) r.dataset.face = JSON.stringify(f);
-    if (face) { const t = el('text', { x: f.x + fs * .35, y: f.y + fs * 1.15, fill: '#c98a00', 'font-weight': 800, 'font-size': fs * .95, 'pointer-events': 'none' }, svg); t.textContent = 'FACE'; }
+    if (face) { const t = el('text', { x: f.x + fs * .35, y: f.y + fs * 1.15, fill: '#2563c9', 'font-weight': 800, 'font-size': fs * .95, 'pointer-events': 'none' }, svg); t.textContent = 'FACE'; }
   }
   for (const f of DEV.faces) {
     const L = (f.nom === 'Dos' || f.nom === 'Face') ? 'A' : (f.nom.startsWith('Côté') ? 'B' : null); if (!L) continue;
@@ -784,7 +784,7 @@ function dessinFeuille(svg, geo, avecBandes = ROLE === 'mmp_admin') {
   svg.setAttribute('viewBox', `${-m} ${-m} ${imp.largeur + 2 * m} ${imp.hauteur + 2 * m}`);
   el('rect', { x: 0, y: 0, width: imp.largeur, height: imp.hauteur, fill: '#fff', stroke: hors ? '#c0392b' : '#1d2340', 'stroke-width': hors ? 7 : 2.5 }, svg);
   el('rect', { x: 0, y: 0, width: imp.largeur, height: P.feuille.pinceMm, fill: '#d9dce6' }, svg);
-  for (const f of imp.facesFeuille) el('rect', { x: f.x, y: f.y, width: f.w, height: f.h, fill: f.nom === 'Face' ? '#fff6dc' : '#f2f3f7', stroke: '#b5bacb', 'stroke-width': .8 }, svg);
+  for (const f of imp.facesFeuille) el('rect', { x: f.x, y: f.y, width: f.w, height: f.h, fill: f.nom.startsWith('Rabat') ? '#edf3fd' : '#dbe7fb', stroke: '#7fa3e0', 'stroke-width': .8 }, svg);
   if (avecBandes) for (const [a, b] of bd.bandes) el('rect', { x: a, y: 0, width: b - a, height: imp.hauteur, fill: '#e7ac26', opacity: .16 }, svg);
   for (const z of imp.zonesFeuille) el('rect', { x: z.x, y: z.y, width: z.w, height: z.h, fill: couleur() }, svg);
 }
