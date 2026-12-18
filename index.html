@@ -82,12 +82,11 @@ label.l{display:block;font-size:11px;color:var(--gris);margin:4px 0 2px}
 .badge{display:inline-flex;align-items:center;gap:4px;border-radius:12px;padding:2px 9px;font-size:11px;font-weight:800;cursor:help}
 .badge.ko{background:var(--rouge);color:#fff}.badge.av{background:var(--orange);color:#fff}
 /* prix */
-.lq{display:grid;grid-template-columns:86px 46px 1fr;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid var(--fond)}
+.lq{display:grid;grid-template-columns:84px 40px minmax(0,.8fr) minmax(0,1.2fr);align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid var(--fond)}
 .lq input{font-weight:800;font-size:14px;text-align:right;padding:6px}
 .lq .f{font-size:11px;color:var(--gris);text-align:right}
-.lq .p{text-align:right;line-height:1.1}
-.lq .p b{display:block;font-size:19px;color:var(--vert)}
-.lq .p small{font-size:11px;color:var(--gris)}
+.lq .m{text-align:right;font-size:12.5px;color:var(--navy2);font-weight:600;white-space:nowrap}
+.lq .p{text-align:right;font-size:19px;font-weight:800;color:var(--vert);white-space:nowrap}
 .lqh{font-size:10.5px;color:var(--gris);font-weight:700;border-bottom:1.5px solid var(--trait);padding:0 0 3px}
 .lqh span:nth-child(n+2){text-align:right}
 .lq.clic{cursor:pointer}.lq.clic:hover{background:#f6faf7}.lq.sel{background:var(--vert2);border-radius:7px}
@@ -101,7 +100,7 @@ label.l{display:block;font-size:11px;color:var(--gris);margin:4px 0 2px}
 .mention{font-size:10.5px;color:var(--gris);font-style:italic;line-height:1.3}
 .erreur{color:var(--rouge);font-weight:600;font-size:12px;min-height:16px}
 #prixWrap{min-height:0;overflow:auto;flex:1;display:flex;flex-direction:column;gap:6px}
-.calcul .p{opacity:.35}
+.calcul .p,.calcul .m{opacity:.35}
 .actions{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:6px}
 .actions .btn{padding:9px}
 .dot{position:absolute;top:-4px;right:-4px;width:12px;height:12px;border-radius:50%;background:var(--orange);border:2px solid #fff;display:none}
@@ -288,7 +287,7 @@ label.l{display:block;font-size:11px;color:var(--gris);margin:4px 0 2px}
     <span class="titre"><span class="pt" id="ptPrix"></span>Prix</span>
     <div id="prixWrap">
       <div>
-        <div class="lq lqh"><span>Étuis</span><span>Feuilles</span><span>Prix au mille · total</span></div>
+        <div class="lq lqh"><span>Étuis</span><span>Feuilles</span><span>Prix au mille</span><span>TOTAL</span></div>
         <div id="tPrix"></div>
       </div>
       <div class="erreur" id="errPrix"></div>
@@ -612,7 +611,7 @@ function initSaisies() {
   const tp = $('tPrix');
   for (let i = 0; i < 5; i++) {
     const d = document.createElement('div'); d.className = 'lq';
-    d.innerHTML = `<input type="number" min="1" placeholder="+" title="Quantité d'étuis"><span class="f"></span><span class="p"><b></b><small></small></span>`;
+    d.innerHTML = `<input type="number" min="1" placeholder="+" title="Quantité d'étuis"><span class="f"></span><span class="m"></span><span class="p"></span>`;
     d.firstChild.oninput = e => { S.qtes[i] = e.target.value === '' ? '' : Math.round(+e.target.value); marquer(true); pastilles(); planifierPrix(); };
     d.addEventListener('click', e => { if (e.target.tagName === 'INPUT' || !d.classList.contains('clic')) return; SELQ = SELQ === i ? -1 : i; [...tp.children].forEach((x, n) => x.classList.toggle('sel', n === SELQ && x.classList.contains('clic'))); afficherDetail(); });
     tp.appendChild(d);
@@ -849,7 +848,7 @@ function afficherPrix(r, erreur) {
   const R = r && r.resultat, D = r && r.detail; let j = 0;
   [...$('tPrix').children].forEach((d, i) => {
     const l = R && S.qtes[i] > 0 ? R.lignes[j] : null, dd = l && D ? D.lignes[j] : null; if (l) j++;
-    d.querySelector('.f').textContent = l ? fmt(l.F, 0) : ''; d.querySelector('.p b').textContent = l ? eur(l.prixMille) : ''; d.querySelector('.p small').textContent = l ? eur(l.total) : '';
+    d.querySelector('.f').textContent = l ? fmt(l.F, 0) : ''; d.querySelector('.m').textContent = l ? eur(l.prixMille) : ''; d.querySelector('.p').textContent = l ? eur(l.total) : '';
     d.classList.toggle('clic', !!dd); d.classList.toggle('sel', !!dd && SELQ === i); d.dataset.j = dd ? j - 1 : '';
   });
   afficherDetail();
@@ -907,8 +906,8 @@ function imprimer() {
     <table class="ident"><tbody><tr><td>Référence appel d'offres</td><td><b>${esc($('refAO').value.trim())}</b></td></tr><tr><td>Client final</td><td><b>${esc($('client').value.trim())}</b></td></tr></tbody></table>
     <div class="meta">${esc(MODELES[S.modele])} · ${S.A} × ${S.B} × ${S.H} mm · ${R.imp.poses} poses (${R.imp.colonnes} × ${R.imp.rangees}) · Film KURZ ${esc(S.ref)} (${esc(R.categorie)})</div>
     <div class="schemas"><svg id="pDev"></svg><svg id="pFeuille"></svg></div>
-    <table><thead><tr><th>Étuis</th><th>Prix total HT</th><th>Prix au mille HT</th></tr></thead><tbody>
-    ${R.lignes.map(l => `<tr><td>${fmt(l.Q, 0)}</td><td><b>${eur(l.total)}</b></td><td><b>${eur(l.prixMille)}</b></td></tr>`).join('')}</tbody></table>
+    <table><thead><tr><th>Étuis</th><th>Prix au mille HT</th><th>Total HT</th></tr></thead><tbody>
+    ${R.lignes.map(l => `<tr><td>${fmt(l.Q, 0)}</td><td>${eur(l.prixMille)}</td><td><b>${eur(l.total)}</b></td></tr>`).join('')}</tbody></table>
     <table><tbody><tr><td>Clichés (${R.cliche.poses} × ${fmt(R.cliche.Lmm, 0)} × ${fmt(R.cliche.lmm, 0)} mm), facturés à part</td><td><b>${eur(R.cliche.total)}</b></td></tr></tbody></table>
     <div class="note"><b>${MENTION}</b><br>Pyrénées Dorure Découpe.</div>`;
   dessinDev($('pDev'), false); if (GEO) dessinFeuille($('pFeuille'), GEO, false);
