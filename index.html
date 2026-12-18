@@ -441,14 +441,30 @@ function imposition(dev, zones, colonnes, rangees, tournee = false, P = PARAMS_D
 }
 
 // ---------- 3. Laize (bandes de film) ----------
+// Bobines de film : chaque bobine fait au moins la laize mini (100 mm) et peut couvrir plusieurs zones
+// proches (ex. poses inversées : les deux logos d'une colonne sous la même bobine). Deux bobines ne
+// restent séparées que si l'espace entre elles atteint l'écart mini (20 mm) ; sinon elles fusionnent.
+// On retient le découpage qui donne la laize totale la plus faible.
 function bandes(zonesFeuille, P = PARAMS_DEFAUT) {
   const { margeBandeMm: m, ecartFusionMm: e } = P.film, mini = P.film.laizeMinMm || 0;
-  const fusion = iv => { iv.sort((a, b) => a[0] - b[0]); const out = [];
-    for (const [a, b] of iv) { const l = out[out.length - 1]; if (l && a - l[1] < e) l[1] = Math.max(l[1], b); else out.push([a, b]); }
-    return out; };
-  let out = fusion(zonesFeuille.map(r => [r.x - m, r.x + r.w + m]));
-  // laize mini d'une bobine : une bande plus étroite est élargie (centrée), puis on refusionne
-  out = fusion(out.map(([a, b]) => b - a >= mini ? [a, b] : [(a + b - mini) / 2, (a + b + mini) / 2]));
+  const iv = zonesFeuille.map(r => [r.x - m, r.x + r.w + m]).sort((a, b) => a[0] - b[0]);
+  const C = [];                                   // contenus : intervalles qui se chevauchent réunis
+  for (const [a, b] of iv) { const l = C[C.length - 1]; if (l && a <= l[1]) l[1] = Math.max(l[1], b); else C.push([a, b]); }
+  const n = C.length, best = [{ cout: 0, fin: -Infinity, prec: -1 }];
+  for (let j = 1; j <= n; j++) {
+    let b = null;
+    for (let i = 0; i < j; i++) {
+      if (!best[i]) continue;
+      const s0 = C[i][0], e0 = C[j - 1][1], w = Math.max(mini, e0 - s0);
+      const L = Math.max(e0 - w, best[i].fin + e);                 // bobine placée le plus à gauche possible
+      if (L > s0 + 1e-6) continue;                                 // espace insuffisant avec la bobine précédente
+      const c = { cout: best[i].cout + w, fin: L + w, prec: i, L, w };
+      if (!b || c.cout < b.cout - 1e-6 || (Math.abs(c.cout - b.cout) < 1e-6 && c.fin < b.fin)) b = c;
+    }
+    best.push(b);
+  }
+  const out = [];
+  for (let j = n; j > 0; j = best[j].prec) out.unshift([best[j].L, best[j].L + best[j].w]);
   return { bandes: out, laizeMm: out.reduce((s, [a, b]) => s + (b - a), 0) };
 }
 
@@ -904,7 +920,7 @@ $('tHisto').addEventListener('click', async e => {
 let PA = null;
 const CHAMPS = [
   ['Production', [['prix.calage', 'Calage (forfait par passage)', '€'], ['prix.tauxRoulage', 'Taux horaire de roulage', '€/h'], ['prix.cadence', 'Cadence', 'f/h'], ['prix.gacheFeuilles', 'Gâche', 'feuilles'], ['prix.margeFilm', 'Marge sur le film', 'coef.'], ['prix.bobineM', 'Longueur de bobine', 'm']]],
-  ['Feuille et film', [['feuille.pinceMm', 'Pince', 'mm'], ['feuille.margeMm', 'Marge des 3 autres côtés', 'mm'], ['feuille.maxLargeurMm', 'Format maxi : largeur', 'mm'], ['feuille.maxHauteurMm', 'Format maxi : hauteur', 'mm'], ['film.margeBandeMm', 'Marge de film de chaque côté d\'une bande', 'mm'], ['film.ecartFusionMm', 'Fusion des bandes si écart inférieur à', 'mm'], ['film.laizeMinMm', 'Laize mini d\'une bobine', 'mm'], ['film.margeAvanceMm', 'Marge ajoutée à la hauteur du logo', 'mm']]],
+  ['Feuille et film', [['feuille.pinceMm', 'Pince', 'mm'], ['feuille.margeMm', 'Marge des 3 autres côtés', 'mm'], ['feuille.maxLargeurMm', 'Format maxi : largeur', 'mm'], ['feuille.maxHauteurMm', 'Format maxi : hauteur', 'mm'], ['film.margeBandeMm', 'Marge de film de chaque côté d\'une bande', 'mm'], ['film.ecartFusionMm', 'Espace mini entre deux bobines', 'mm'], ['film.laizeMinMm', 'Largeur mini d\'une bobine', 'mm'], ['film.margeAvanceMm', 'Marge ajoutée à la hauteur du logo', 'mm']]],
   ['Clichés', [['cliche.prixCm2', 'Prix au cm²', '€'], ['cliche.surfaceMinCm2', 'Surface minimum par cliché', 'cm²'], ['cliche.port', 'Port', '€'], ['cliche.marge', 'Marge', 'coef.']]],
   ['Développés', [['developpe.patteCollageMm', 'Patte de collage', 'mm'], ['developpe.languetteMm', 'Languette des rabats', 'mm'], ['developpe.coefAntiPoussiere', 'Rabats anti-poussière (× B)', 'coef.'], ['developpe.coefFondAuto', 'Fond automatique (× B)', 'coef.'], ['developpe.coefFondCrochets', 'Fond à crochets (× B)', 'coef.']]],
 ];
