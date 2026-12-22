@@ -98,6 +98,7 @@ label.l{display:block;font-size:11px;color:var(--gris);margin:4px 0 2px}
 #detailPrix .tot{border-top:1.5px solid var(--vert);margin-top:4px;padding-top:4px}
 .cliche{display:flex;justify-content:space-between;align-items:center;background:var(--or2);border-radius:8px;padding:7px 10px;gap:6px}
 .cliche b{font-size:17px}
+body.sansCliche .clOnly{display:none !important}
 .mention{font-size:10.5px;color:var(--gris);font-style:italic;line-height:1.3}
 .erreur{color:var(--rouge);font-weight:600;font-size:12px;min-height:16px}
 #prixWrap{min-height:0;overflow:auto;flex:1;display:flex;flex-direction:column;gap:6px}
@@ -293,7 +294,7 @@ label.l{display:block;font-size:11px;color:var(--gris);margin:4px 0 2px}
       </div>
       <div class="erreur" id="errPrix"></div>
       <div id="detailPrix"></div>
-      <div class="cliche"><span>Clichés <span class="aide" id="clNb"></span> <span id="alCliche"></span></span><b id="clPrix">–</b></div>
+      <div class="cliche clOnly"><span>Clichés <span class="aide" id="clNb"></span> <span id="alCliche"></span></span><b id="clPrix">–</b></div>
       <div class="mention">Approche budgétaire. Le prix définitif sera confirmé par un devis PDD.</div>
     </div>
     <div class="actions">
@@ -307,7 +308,7 @@ label.l{display:block;font-size:11px;color:var(--gris);margin:4px 0 2px}
 <section class="vue" id="vHisto">
   <div>
     <div class="outils"><input type="text" id="recherche" placeholder="Rechercher une référence ou un client"><span class="aide" id="hNb"></span></div>
-    <table class="liste"><thead><tr><th>Date</th><th>Référence AO</th><th>Client final</th><th>Étui</th><th>Étuis et prix au mille</th><th>Cliché</th><th></th></tr></thead><tbody id="tHisto"></tbody></table>
+    <table class="liste"><thead><tr><th>Date</th><th>Référence AO</th><th>Client final</th><th>Étui</th><th>Étuis et prix au mille</th><th class="clOnly">Cliché</th><th></th></tr></thead><tbody id="tHisto"></tbody></table>
   </div>
 </section>
 
@@ -565,6 +566,7 @@ async function demarrer() {
   try { CFG = await appel({ action: 'config' }); }
   catch (e) { await sbc.auth.signOut(); vue('vConnexion'); $('errConnexion').textContent = e.message === 'Accès refusé' ? 'Ce compte n\'a pas accès à l\'outil.' : e.message; return; }
   ROLE = CFG.role; lireConfig();
+  document.body.classList.toggle('sansCliche', ROLE !== 'mmp_admin');
   const { data: { session } } = await sbc.auth.getSession();
   $('qui').textContent = session.user.email + (ROLE === 'mmp_admin' ? ' · admin' : '');
   $('nav').style.display = 'flex'; $('hDroite').style.display = 'flex';
@@ -917,7 +919,7 @@ function imprimer() {
     <div class="schemas"><svg id="pDev"></svg><svg id="pFeuille"></svg></div>
     <table><thead><tr><th>Étuis</th><th>Prix au mille HT</th><th>Total HT</th></tr></thead><tbody>
     ${R.lignes.map(l => `<tr><td>${fmt(l.Q, 0)}</td><td>${eur(l.prixMille)}</td><td><b>${eur(l.total)}</b></td></tr>`).join('')}</tbody></table>
-    <table><tbody><tr><td>Clichés (${R.cliche.poses} × ${fmt(R.cliche.Lmm, 0)} × ${fmt(R.cliche.lmm, 0)} mm), facturés à part</td><td><b>${eur(R.cliche.total)}</b></td></tr></tbody></table>
+    ${ROLE !== 'mmp_admin' ? '' : `<table><tbody><tr><td>Clichés (${R.cliche.poses} × ${fmt(R.cliche.Lmm, 0)} × ${fmt(R.cliche.lmm, 0)} mm), facturés à part</td><td><b>${eur(R.cliche.total)}</b></td></tr></tbody></table>`}
     <div class="note"><b>${MENTION}</b><br>Pyrénées Dorure Découpe.</div>`;
   dessinDev($('pDev'), false); if (GEO) dessinFeuille($('pFeuille'), GEO, false);
   const titre = document.title; document.title = 'Approche dorure ' + ($('refAO').value || '').replace(/[^\w\- ]/g, '');
@@ -940,7 +942,7 @@ function afficherHisto() {
     return `<tr><td>${new Date(h.created_at).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}</td><td><b>${esc(h.ref_ao)}</b></td><td>${esc(h.client_final)}</td>
       <td>${esc(MODELES[e.modele] || e.modele)}<br><span class="aide">${esc(e.A)} × ${esc(e.B)} × ${esc(e.H)} mm · ${esc(R.imp.poses)} poses · ${esc(e.refKurz)}</span></td>
       <td>${R.lignes.map(x => `${fmt(x.Q, 0)} : <b>${eur(x.prixMille)}</b> /1000 (${eur(x.total)})`).join('<br>')}</td>
-      <td class="num">${eur(R.cliche.total)}</td>
+      <td class="num clOnly">${eur(R.cliche.total)}</td>
       <td class="num"><button class="btn gris" data-ouvrir="${esc(h.id)}">Rouvrir</button>${ROLE === 'mmp_admin' ? ` <button class="btn rouge" data-suppr="${esc(h.id)}">Suppr.</button>` : ''}</td></tr>`;
   }).join('') || '<tr><td colspan="7" class="aide">Aucun chiffrage enregistré.</td></tr>';
 }
