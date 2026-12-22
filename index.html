@@ -504,15 +504,22 @@ function avance(zonesFeuille, Hf, P = PARAMS_DEFAUT) {
   // cycle : du début jusqu'à la première grande avance incluse
   const petit = Math.min(...pas), iG = pas.findIndex(p => p > petit + 1e-6);
   const cycle = iG < 0 ? [petit] : pas.slice(0, iG + 1);
-  const avanceMm = cycle.reduce((s, p) => s + p, 0) / cycle.length;
+  // Grande avance : on ajoute une marge (2 cm) puis on arrondit au centimètre supérieur
+  const sup = P.film.margeGrandeAvanceMm || 0, arr = P.film.arrondiGrandeAvanceMm || 0;
+  const brute = cycle[cycle.length - 1];
+  const grande = arr > 0 ? Math.ceil((brute + sup) / arr - 1e-9) * arr : brute + sup;
+  cycle[cycle.length - 1] = grande;
+  const offs = [0]; for (const p of cycle) offs.push(offs[offs.length - 1] + p);
+  const avanceMm = offs[offs.length - 1] / cycle.length;
   return {
     avanceMm,
     avanceIntermediaireMm: petit,
-    nbIntermediaires: iG < 0 ? cycle.length : iG,
-    grandeAvanceMm: iG < 0 ? null : pas[iG],
+    nbIntermediaires: cycle.length - 1,
+    grandeAvanceMm: grande,
+    grandeAvanceBruteMm: brute,
     nbAvancesCycle: cycle.length,
-    pleine: avanceMm >= Hf - 1e-6,
-    offsets: offsets.slice(0, cycle.length + 1),
+    pleine: cycle.length === 1,
+    offsets: offs,
     empreintes: I,
   };
 }
@@ -820,14 +827,15 @@ function dessinFilm() {
   const cote = (y1, y2, txt, col) => { if (y2 - y1 < 1) return;
     el('path', { d: `M${xb - fz * .3} ${y1}H${xb}V${y2}H${xb - fz * .3}`, fill: 'none', stroke: col, 'stroke-width': fz * .14 }, svg);
     const t = el('text', { x: xb + fz * .4, y: (y1 + y2) / 2 + fz * .33, fill: col, 'font-weight': 800, 'font-size': fz }, svg); t.textContent = txt; };
-  if (av.grandeAvanceMm) {
+  if (av.nbIntermediaires) {
     cote(a0 + offs[0], a0 + offs[av.nbIntermediaires], `${av.nbIntermediaires} × ${fmt(av.avanceIntermediaireMm, 1)} mm`, '#2563c9');
-    cote(a0 + offs[av.nbIntermediaires], a0 + offs[n], `grande avance ${fmt(av.grandeAvanceMm, 1)} mm`, '#c0392b');
-  } else cote(a0 + offs[0], a0 + offs[n], `${fmt(av.avanceMm, 1)} mm`, '#2563c9');
+    cote(a0 + offs[av.nbIntermediaires], a0 + offs[n], `grande avance ${fmt(av.grandeAvanceMm, 0)} mm`, '#c0392b');
+  } else cote(a0 + offs[0], a0 + offs[n], `avance ${fmt(av.avanceMm, 0)} mm`, '#c0392b');
   $('kLaize').textContent = fmt(GEO.bd.laizeMm, 0); $('kAvance').textContent = fmt(av.avanceMm, 1);
-  $('fAvance').innerHTML = av.grandeAvanceMm
-    ? `Une couleur par frappe (feuille). Empreinte = hauteur du logo + ${P.film.margeAvanceMm} mm.<br>Avance moyenne = (${fmt(av.avanceIntermediaireMm, 1)} × ${av.nbIntermediaires} + ${fmt(av.grandeAvanceMm, 1)}) ÷ ${n} = <b>${fmt(av.avanceMm, 1)} mm</b> par feuille. En pointillé : la frappe 1 du cycle suivant.`
-    : `Avance = <b>${fmt(av.avanceMm, 1)} mm</b> par feuille.`;
+  const fg = `Grande avance = ${fmt(av.grandeAvanceBruteMm, 1)} + ${fmt(P.film.margeGrandeAvanceMm || 0, 0)} mm, arrondie au centimètre supérieur = <b>${fmt(av.grandeAvanceMm, 0)} mm</b>.`;
+  $('fAvance').innerHTML = av.nbIntermediaires
+    ? `Une couleur par frappe (feuille). Empreinte = hauteur du logo + ${P.film.margeAvanceMm} mm. ${fg}<br>Avance moyenne = (${fmt(av.avanceIntermediaireMm, 1)} × ${av.nbIntermediaires} + ${fmt(av.grandeAvanceMm, 0)}) ÷ ${n} = <b>${fmt(av.avanceMm, 1)} mm</b> par feuille. En pointillé : la frappe 1 du cycle suivant.`
+    : `Pas d'avance intermédiaire possible. ${fg}<br>Avance = <b>${fmt(av.avanceMm, 1)} mm</b> par feuille.`;
 }
 
 // ================= PRIX (serveur) =================
@@ -952,7 +960,7 @@ $('tHisto').addEventListener('click', async e => {
 let PA = null;
 const CHAMPS = [
   ['Production', [['prix.calage', 'Calage (forfait par passage)', '€'], ['prix.tauxRoulage', 'Taux horaire de roulage', '€/h'], ['prix.cadence', 'Cadence', 'f/h'], ['prix.gacheFeuilles', 'Gâche', 'feuilles'], ['prix.margeFilm', 'Marge sur le film', 'coef.'], ['prix.bobineM', 'Longueur de bobine', 'm']]],
-  ['Feuille et film', [['feuille.pinceMm', 'Pince', 'mm'], ['feuille.margeMm', 'Marge des 3 autres côtés', 'mm'], ['feuille.maxLargeurMm', 'Format maxi : largeur', 'mm'], ['feuille.maxHauteurMm', 'Format maxi : hauteur', 'mm'], ['film.margeBandeMm', 'Marge de film de chaque côté d\'une bande', 'mm'], ['film.ecartFusionMm', 'Espace mini entre deux bobines', 'mm'], ['film.laizeMinMm', 'Largeur mini d\'une bobine', 'mm'], ['film.margeAvanceMm', 'Marge ajoutée à la hauteur du logo', 'mm']]],
+  ['Feuille et film', [['feuille.pinceMm', 'Pince', 'mm'], ['feuille.margeMm', 'Marge des 3 autres côtés', 'mm'], ['feuille.maxLargeurMm', 'Format maxi : largeur', 'mm'], ['feuille.maxHauteurMm', 'Format maxi : hauteur', 'mm'], ['film.margeBandeMm', 'Marge de film de chaque côté d\'une bande', 'mm'], ['film.ecartFusionMm', 'Espace mini entre deux bobines', 'mm'], ['film.laizeMinMm', 'Largeur mini d\'une bobine', 'mm'], ['film.margeAvanceMm', 'Marge ajoutée à la hauteur du logo', 'mm'], ['film.margeGrandeAvanceMm', 'Marge ajoutée à la grande avance', 'mm'], ['film.arrondiGrandeAvanceMm', 'Grande avance arrondie au multiple supérieur de', 'mm']]],
   ['Clichés', [['cliche.prixCm2', 'Prix au cm²', '€'], ['cliche.surfaceMinCm2', 'Surface minimum par cliché', 'cm²'], ['cliche.port', 'Port', '€'], ['cliche.marge', 'Marge', 'coef.']]],
   ['Développés', [['developpe.patteCollageMm', 'Patte de collage', 'mm'], ['developpe.languetteMm', 'Languette des rabats', 'mm'], ['developpe.coefAntiPoussiere', 'Rabats anti-poussière (× B)', 'coef.'], ['developpe.coefFondAuto', 'Fond automatique (× B)', 'coef.'], ['developpe.coefFondCrochets', 'Fond à crochets (× B)', 'coef.']]],
 ];
