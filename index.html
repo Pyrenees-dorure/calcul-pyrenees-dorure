@@ -329,7 +329,7 @@ body.sansCliche .clOnly{display:none !important}
 </section>
 
 <div id="menuNiveau"></div>
-<div id="modalImp"><div class="boite"><h3>Imposition — mesures en mm <i style="color:#1d2340">feuille</i><i style="color:#2563c9">étui</i><i style="color:#b9770e">cliché</i><i style="color:#1e7d4f">entre 2 clichés</i><i style="color:#c0392b" id="legGA">grande avance</i><button class="ico" id="miFermer" style="margin-left:auto" title="Revenir au petit format"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></h3><svg id="svgImpG"></svg></div></div>
+<div id="modalImp"><div class="boite"><h3>Imposition — mesures en mm <i style="color:#1d2340">feuille</i><i style="color:#2563c9">étui</i><i style="color:#b9770e">cliché</i><i style="color:#1e7d4f">entre 2 clichés</i><button class="ico" id="miFermer" style="margin-left:auto" title="Revenir au petit format"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></h3><svg id="svgImpG"></svg></div></div>
 <div id="modal"><div class="boite"><h3>Film : frappes et avances <button class="ico" id="mFermer" style="margin-left:auto" title="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></h3>
   <svg id="svgFilm"></svg><div class="kpis" style="margin-top:8px"><div class="kpi"><b id="kLaize">–</b><span>laize film (mm)</span></div><div class="kpi"><b id="kAvance">–</b><span>avance moyenne (mm / feuille)</span></div></div>
   <div class="formule" id="fAvance"></div></div></div>
@@ -493,30 +493,38 @@ function bandes(zonesFeuille, P = PARAMS_DEFAUT) {
 // Calcul général : on pose les feuilles successives sur le film, chacune au plus tôt sans
 // chevaucher le film déjà utilisé (le film n'avance que vers l'avant), puis on lit le cycle.
 function avance(zonesFeuille, Hf, P = PARAMS_DEFAUT) {
-  const m = P.film.margeAvanceMm;
-  const iv = zonesFeuille.map(r => [r.y, r.y + r.h + m]).sort((a, b) => a[0] - b[0]);
-  const I = [];                                   // empreintes fusionnées sur la hauteur de feuille
-  for (const [a, b] of iv) { const l = I[I.length - 1]; if (l && a < l[1]) l[1] = Math.max(l[1], b); else I.push([a, b]); }
-  const libre = (t, U) => I.every(([a, b]) => U.every(([c, d]) => a + t >= d - 1e-9 || b + t <= c + 1e-9));
+  const m = P.film.margeAvanceMm, jeu = m / 2;
+  // Couloirs de film : deux zones ne se gênent sur le film que si elles se recouvrent en largeur
+  // (à moins de la marge près). Des logos décalés en largeur consomment chacun leur propre couloir.
+  const zs = zonesFeuille.map(r => ({ x0: r.x - jeu, x1: r.x + r.w + jeu, a: r.y, b: r.y + r.h + m })).sort((p, q) => p.x0 - q.x0);
+  const couloirs = [];
+  for (const z of zs) { const c = couloirs[couloirs.length - 1];
+    if (c && z.x0 < c.x1 - 1e-9) { c.x1 = Math.max(c.x1, z.x1); c.iv.push([z.a, z.b]); } else couloirs.push({ x1: z.x1, iv: [[z.a, z.b]] }); }
+  const fusion = iv => { iv.sort((p, q) => p[0] - q[0]); const I = [];
+    for (const [a, b] of iv) { const l = I[I.length - 1]; if (l && a < l[1]) l[1] = Math.max(l[1], b); else I.push([a, b]); } return I; };
+  const vus = new Set(), K = [];                  // couloirs distincts (empreintes fusionnées sur la hauteur de feuille)
+  for (const c of couloirs) { const I = fusion(c.iv), cle = I.map(v => v.map(x => x.toFixed(3)).join('-')).join('|'); if (!vus.has(cle)) { vus.add(cle); K.push(I); } }
 
   const N = 400, offsets = [0];
-  let U = I.map(([a, b]) => [a, b]);
+  let U = K.map(I => I.map(([a, b]) => [a, b]));
+  const libre = t => K.every((I, j) => I.every(([a, b]) => U[j].every(([c, d]) => a + t >= d - 1e-9 || b + t <= c + 1e-9)));
   for (let k = 1; k <= N; k++) {
     const prev = offsets[k - 1];
-    const cands = [...new Set(U.flatMap(([, d]) => I.map(([a]) => d - a)))].filter(t => t > prev + 1e-9).sort((x, y) => x - y);
-    const t = cands.find(c => libre(c, U));
+    const cands = [...new Set(K.flatMap((I, j) => U[j].flatMap(([, d]) => I.map(([a]) => d - a))))].filter(t => t > prev + 1e-9).sort((x, y) => x - y);
+    const t = cands.find(libre);
     offsets.push(t);
-    U.push(...I.map(([a, b]) => [a + t, b + t]));
-    U = U.filter(([, d]) => d > t - 1e-9);        // le film déjà passé ne compte plus
+    K.forEach((I, j) => { U[j].push(...I.map(([a, b]) => [a + t, b + t])); U[j] = U[j].filter(([, d]) => d > t - 1e-9); });   // le film déjà passé ne compte plus
   }
   const pas = offsets.slice(1).map((t, k) => t - offsets[k]);
   // cycle : du début jusqu'à la première grande avance incluse
   const petit = Math.min(...pas), iG = pas.findIndex(p => p > petit + 1e-6);
   const cycle = iG < 0 ? [petit] : pas.slice(0, iG + 1);
-  // Grande avance : on ajoute une marge (2 cm) puis on arrondit au centimètre supérieur
+  // Grande avance = avance qui passe par-dessus d'autres empreintes du même couloir : on ajoute une marge (2 cm)
+  // puis on arrondit au centimètre supérieur. Un seul logo par couloir : avance = empreinte, sans grande avance.
+  const saut = iG >= 0 || K.some(I => I.length > 1);
   const sup = P.film.margeGrandeAvanceMm || 0, arr = P.film.arrondiGrandeAvanceMm || 0;
   const brute = cycle[cycle.length - 1];
-  const grande = arr > 0 ? Math.ceil((brute + sup) / arr - 1e-9) * arr : brute + sup;
+  const grande = !saut ? brute : arr > 0 ? Math.ceil((brute + sup) / arr - 1e-9) * arr : brute + sup;
   cycle[cycle.length - 1] = grande;
   const offs = [0]; for (const p of cycle) offs.push(offs[offs.length - 1] + p);
   const avanceMm = offs[offs.length - 1] / cycle.length;
@@ -526,10 +534,11 @@ function avance(zonesFeuille, Hf, P = PARAMS_DEFAUT) {
     nbIntermediaires: cycle.length - 1,
     grandeAvanceMm: grande,
     grandeAvanceBruteMm: brute,
+    saut,
     nbAvancesCycle: cycle.length,
     pleine: cycle.length === 1,
     offsets: offs,
-    empreintes: I,
+    empreintes: K.slice().sort((p, q) => q.length - p.length)[0],
   };
 }
 
@@ -819,12 +828,10 @@ function majGeometrie() {
 }
 // Imposition agrandie : toutes les mesures affichées (feuille, étui, cliché, écarts entre clichés, grande avance)
 function dessinImpGrand() {
-  const svg = $('svgImpG'), geo = GEO, { imp } = geo, admin = ROLE === 'mmp_admin';
+  const svg = $('svgImpG'), geo = GEO, { imp } = geo;
   dessinFeuille(svg, geo);
-  const W = imp.largeur, H = imp.hauteur, u = Math.max(W, H * 1.6) / 70, g = 3.2 * u;       // u : taille du texte en mm
-  const ga = admin && geo.av ? geo.av.grandeAvanceMm : 0;
-  $('legGA').style.display = ga ? '' : 'none';
-  svg.setAttribute('viewBox', `${-g} ${-0.6 * u} ${W + g + (ga ? g : .6 * u)} ${Math.max(H, ga) + .6 * u + g}`);
+  const W = imp.largeur, H = imp.hauteur, u = Math.max(W, H * 1.6) / 70, g = 5.4 * u;       // u : taille du texte en mm
+  svg.setAttribute('viewBox', `${-g} ${-3 * u} ${W + g + .6 * u} ${H + 3 * u + 3.2 * u}`);
   const cote = (x1, y1, x2, y2, txt, c, cote = 1) => {                                      // cote horizontale ou verticale
     const v = Math.abs(x2 - x1) < 1e-6, t = .45 * u;
     el('line', { x1, y1, x2, y2, stroke: c, 'stroke-width': u / 7 }, svg);
@@ -838,13 +845,14 @@ function dessinImpGrand() {
   const mm = v => fmt(Math.round(v * 10) / 10, Math.abs(v - Math.round(v)) < .05 ? 0 : 1);
   // 1. Feuille
   cote(0, H + 1.3 * u, W, H + 1.3 * u, `feuille ${mm(W)}`, '#1d2340');
-  cote(-1.6 * u, 0, -1.6 * u, H, `feuille ${mm(H)}`, '#1d2340', -1);
+  cote(-4 * u, 0, -4 * u, H, `feuille ${mm(H)}`, '#1d2340', -1);
   // 2. Étui (première pose) : développé à plat
   const nf = DEV.faces.length, fp = imp.facesFeuille.slice(0, nf);
   const ex0 = Math.min(...fp.map(f => f.x)), ex1 = Math.max(...fp.map(f => f.x + f.w)), ey0 = Math.min(...fp.map(f => f.y)), ey1 = Math.max(...fp.map(f => f.y + f.h));
-  el('rect', { x: ex0, y: ey0, width: ex1 - ex0, height: ey1 - ey0, fill: 'none', stroke: '#2563c9', 'stroke-width': u / 6, 'stroke-dasharray': `${u / 2} ${u / 3}` }, svg);
-  cote(ex0, ey1 - .9 * u, ex1, ey1 - .9 * u, `étui ${mm(ex1 - ex0)}`, '#2563c9', -1);
-  cote(ex0 + .9 * u, ey0, ex0 + .9 * u, ey1, `étui ${mm(ey1 - ey0)}`, '#2563c9');
+  const rappel = (x1, y1, x2, y2) => el('line', { x1, y1, x2, y2, stroke: '#2563c9', 'stroke-width': u / 9, 'stroke-dasharray': `${u / 3} ${u / 3}` }, svg);
+  rappel(ex0, ey0, ex0, -1.4 * u); rappel(ex1, ey0, ex1, -1.4 * u); rappel(ex0, ey0, -1.5 * u, ey0); rappel(ex0, ey1, -1.5 * u, ey1);
+  cote(ex0, -1.4 * u, ex1, -1.4 * u, `étui ${mm(ex1 - ex0)}`, '#2563c9', -1);
+  cote(-1.5 * u, ey0, -1.5 * u, ey1, `étui ${mm(ey1 - ey0)}`, '#2563c9', -1);
   // 3. Clichés : un cliché englobant par pose
   const nz = S.zones.length; if (!nz) return;
   const C = [];
@@ -857,11 +865,8 @@ function dessinImpGrand() {
   // 4. Écarts entre deux clichés voisins (bord à bord)
   const dr = C.filter(c => c.x0 >= c0.x1 - 1e-6 && c.y0 < c0.y1 && c.y1 > c0.y0).sort((a, b) => a.x0 - b.x0)[0];
   if (dr) { const y = (Math.max(c0.y0, dr.y0) + Math.min(c0.y1, dr.y1)) / 2; cote(c0.x1, y, dr.x0, y, mm(dr.x0 - c0.x1), '#1e7d4f', -1); }
-  const bas = C.filter(c => c.y0 >= c0.y1 - 1e-6).sort((a, b) => a.y0 - b.y0 || Math.abs(a.x0 - c0.x0) - Math.abs(b.x0 - c0.x0))[0];
-  if (bas) { const x = bas.x0 < c0.x1 && bas.x1 > c0.x0 ? (Math.max(c0.x0, bas.x0) + Math.min(c0.x1, bas.x1)) / 2 : (c0.x0 + c0.x1) / 2;
-    cote(x, c0.y1, x, bas.y0, mm(bas.y0 - c0.y1), '#1e7d4f'); }
-  // 5. Grande avance (superviseur) : longueur de film représentée à l'échelle, à droite de la feuille
-  if (ga) cote(W + 1.4 * u, 0, W + 1.4 * u, ga, `grande avance ${mm(ga)}`, '#c0392b');
+  const bas = C.filter(c => c.y0 >= c0.y1 - 1e-6 && c.x0 < c0.x1 && c.x1 > c0.x0).sort((a, b) => a.y0 - b.y0)[0];   // seulement s'il y a un cliché en dessous, dans le même couloir de film
+  if (bas) { const x = (Math.max(c0.x0, bas.x0) + Math.min(c0.x1, bas.x1)) / 2; cote(x, c0.y1, x, bas.y0, mm(bas.y0 - c0.y1), '#1e7d4f'); }
 }
 function pastilles() {
   const ok = (id, v) => $(id).className = 'pt ' + (v ? 'ok' : 'ko');
@@ -895,7 +900,8 @@ function dessinFilm() {
   const fg = `Grande avance = ${fmt(av.grandeAvanceBruteMm, 1)} + ${fmt(P.film.margeGrandeAvanceMm || 0, 0)} mm, arrondie au centimètre supérieur = <b>${fmt(av.grandeAvanceMm, 0)} mm</b>.`;
   $('fAvance').innerHTML = av.nbIntermediaires
     ? `Une couleur par frappe (feuille). Empreinte = hauteur du logo + ${P.film.margeAvanceMm} mm. ${fg}<br>Avance moyenne = (${fmt(av.avanceIntermediaireMm, 1)} × ${av.nbIntermediaires} + ${fmt(av.grandeAvanceMm, 0)}) ÷ ${n} = <b>${fmt(av.avanceMm, 1)} mm</b> par feuille. En pointillé : la frappe 1 du cycle suivant.`
-    : `Pas d'avance intermédiaire possible. ${fg}<br>Avance = <b>${fmt(av.avanceMm, 1)} mm</b> par feuille.`;
+    : av.saut ? `Pas d'avance intermédiaire possible. ${fg}<br>Avance = <b>${fmt(av.avanceMm, 1)} mm</b> par feuille.`
+    : `Un seul logo par couloir de film : pas de grande avance. Avance = empreinte (hauteur du logo + ${P.film.margeAvanceMm} mm) = <b>${fmt(av.avanceMm, 1)} mm</b> par feuille.`;
 }
 
 // ================= PRIX (serveur) =================
