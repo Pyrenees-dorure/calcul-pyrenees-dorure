@@ -519,12 +519,12 @@ function avance(zonesFeuille, Hf, P = PARAMS_DEFAUT) {
   // cycle : du début jusqu'à la première grande avance incluse
   const petit = Math.min(...pas), iG = pas.findIndex(p => p > petit + 1e-6);
   const cycle = iG < 0 ? [petit] : pas.slice(0, iG + 1);
-  // Grande avance = avance qui passe par-dessus d'autres empreintes du même couloir : on ajoute une marge (2 cm)
-  // puis on arrondit au centimètre supérieur. Un seul logo par couloir : avance = empreinte, sans grande avance.
+  // Dernière avance du cycle (grande avance, ou avance unique quand il n'y a qu'un logo par couloir) :
+  // on ajoute toujours une marge (2 cm) puis on arrondit au centimètre supérieur.
   const saut = iG >= 0 || K.some(I => I.length > 1);
   const sup = P.film.margeGrandeAvanceMm || 0, arr = P.film.arrondiGrandeAvanceMm || 0;
   const brute = cycle[cycle.length - 1];
-  const grande = !saut ? brute : arr > 0 ? Math.ceil((brute + sup) / arr - 1e-9) * arr : brute + sup;
+  const grande = arr > 0 ? Math.ceil((brute + sup) / arr - 1e-9) * arr : brute + sup;
   cycle[cycle.length - 1] = grande;
   const offs = [0]; for (const p of cycle) offs.push(offs[offs.length - 1] + p);
   const avanceMm = offs[offs.length - 1] / cycle.length;
@@ -901,7 +901,7 @@ function dessinFilm() {
   $('fAvance').innerHTML = av.nbIntermediaires
     ? `Une couleur par frappe (feuille). Empreinte = hauteur du logo + ${P.film.margeAvanceMm} mm. ${fg}<br>Avance moyenne = (${fmt(av.avanceIntermediaireMm, 1)} × ${av.nbIntermediaires} + ${fmt(av.grandeAvanceMm, 0)}) ÷ ${n} = <b>${fmt(av.avanceMm, 1)} mm</b> par feuille. En pointillé : la frappe 1 du cycle suivant.`
     : av.saut ? `Pas d'avance intermédiaire possible. ${fg}<br>Avance = <b>${fmt(av.avanceMm, 1)} mm</b> par feuille.`
-    : `Un seul logo par couloir de film : pas de grande avance. Avance = empreinte (hauteur du logo + ${P.film.margeAvanceMm} mm) = <b>${fmt(av.avanceMm, 1)} mm</b> par feuille.`;
+    : `Un seul logo par couloir de film : pas de saut. Avance = empreinte ${fmt(av.grandeAvanceBruteMm, 1)} + ${fmt(P.film.margeGrandeAvanceMm || 0, 0)} mm, arrondie au centimètre supérieur = <b>${fmt(av.avanceMm, 0)} mm</b> par feuille.`;
 }
 
 // ================= PRIX (serveur) =================
